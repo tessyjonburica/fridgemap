@@ -22,6 +22,7 @@ import { SpotCard } from "@/components/posts/spot-card";
 import { FridgeSticker } from "@/components/stickers/stickers";
 import { SearchBox } from "@/components/map/search-box";
 import { Filters, FILTER_TAGS, type FilterId } from "@/components/map/filters";
+import { AccountButton } from "@/components/auth/account-button";
 import type { FridgeMapHandle, MapViewport } from "@/components/map/fridge-map";
 
 // MapLibre needs the browser (WebGL), so the map is never server-rendered.
@@ -146,9 +147,12 @@ export function MapApp() {
       {isDesktop ? (
         <div className="flex items-center justify-between gap-3">
           <Logo />
-          <ButtonLink href="/share" size="sm" icon={<Plus className="size-4" />}>
-            Share food
-          </ButtonLink>
+          <div className="flex items-center gap-1.5">
+            <AccountButton />
+            <ButtonLink href="/share" size="sm" icon={<Plus className="size-4" />}>
+              Share food
+            </ButtonLink>
+          </div>
         </div>
       ) : null}
       {isDesktop ? (

@@ -3,6 +3,8 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CalendarClock, ChevronRight, Info, MapPin, Navigation, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
@@ -13,7 +15,7 @@ import { createClient } from "@/lib/supabase/client";
 import { postPhotoUrl } from "@/lib/supabase/public";
 import type { PostDetail } from "@/lib/queries/detail";
 import { useNow } from "@/hooks/use-now";
-import { FoodSticker, FridgeSticker } from "@/components/stickers/stickers";
+import { FoodSticker, FridgeSticker, SparkleSticker } from "@/components/stickers/stickers";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink, buttonStyles } from "@/components/ui/button";
 import { FoodTagBadge } from "@/components/ui/chip";
@@ -50,12 +52,26 @@ function useLivePost(initial: PostDetail) {
   });
 }
 
+/** True once after posting (?new=1); the flag is removed so a refresh or shared link won't show it. */
+function useJustPosted() {
+  const params = useSearchParams();
+  const [shown] = useState(() => params.get("new") === "1");
+  useEffect(() => {
+    if (!shown) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("new");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+  }, [shown]);
+  return shown;
+}
+
 function clock(iso: string) {
   return new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 }
 
 export function PostView({ initial, url }: { initial: PostDetail; url: string }) {
   const now = useNow();
+  const justPosted = useJustPosted();
   const live = useLivePost(initial).data;
   const post = { ...initial, ...(live ?? {}) };
   const removed = live === null; // hidden or deleted since the page loaded
@@ -83,6 +99,21 @@ export function PostView({ initial, url }: { initial: PostDetail; url: string })
 
   return (
     <article className="space-y-5">
+      {justPosted ? (
+        <section
+          className="relative animate-pop-in overflow-hidden rounded-card border-2 border-deep bg-mint p-5"
+          aria-live="polite"
+        >
+          <SparkleSticker className="absolute -right-2 -top-2 size-16 rotate-12 opacity-90" />
+          <h2 className="pr-12 text-xl text-ink">Your food is live. Thank you!</h2>
+          <p className="mt-1 text-sm text-ink-70">
+            People nearby can see it on the map now. Share the link to reach more neighbours.
+          </p>
+          <div className="mt-4">
+            <ShareButtons text={shareText} url={url} />
+          </div>
+        </section>
+      ) : null}
       {/* Hero */}
       <div className={cn("relative overflow-hidden rounded-card border-2 border-hairline", PASTEL_BG[pastel])}>
         {photo ? (

@@ -56,3 +56,22 @@ export async function searchPlaces(query: string, near: LatLng, signal?: AbortSi
       return true;
     });
 }
+
+export type ReverseResult = { area: string | null; address: string | null };
+
+/** Nearest area name (and a street address when there is one) for a point, via Photon. */
+export async function reverseGeocode(point: LatLng, signal?: AbortSignal): Promise<ReverseResult> {
+  const url = new URL("https://photon.komoot.io/reverse");
+  url.searchParams.set("lat", String(point.lat));
+  url.searchParams.set("lon", String(point.lng));
+  url.searchParams.set("lang", "en");
+  url.searchParams.set("limit", "1");
+  const res = await fetch(url, { signal });
+  if (!res.ok) throw new Error("Lookup is unavailable right now");
+  const json = (await res.json()) as { features: PhotonFeature[] };
+  const p = json.features[0]?.properties;
+  if (!p) return { area: null, address: null };
+  const area = p.district ?? p.locality ?? p.city ?? null;
+  const street = [p.housenumber, p.street].filter(Boolean).join(" ");
+  return { area: area ? area.slice(0, 80) : null, address: street ? street.slice(0, 200) : null };
+}
