@@ -169,3 +169,18 @@ About 2.5–3 weeks in total. Phases 0–6 give a usable version in about 10 day
 - [x] Project location: `C:\Users\USER\Desktop\fridgemap`
 - [x] Sign-in: email magic link only for now
 - [x] GitHub: private repo, deployed on Vercel
+
+## Progress (updated 2026-12-08)
+
+- [x] Phase 0: setup (Next.js 16, Tailwind v4, sticker tokens, GitHub, Vercel)
+- [x] Phase 1: database (migrations in `supabase/migrations`, 27 rule tests pass, Lagos demo data)
+- [x] Phase 2: design system (`/design` showcase)
+- [ ] Phase 3: map + nearby list. **Code written, builds and lints, not yet checked in a browser.**
+  Branch `phase-3-map`. Files: `src/app/map/*`, `src/components/map/*`, `src/lib/map/style.ts`,
+  `src/lib/queries/*`, `src/lib/geo.ts`, `src/hooks/use-geolocation.ts`, `src/app/providers.tsx`.
+  Next: open `/map`, check pins, list, filters, search, locate button, bottom sheet on phone size; then merge to `main`.
+
+Notes for whoever continues:
+- Supabase project `fridgemap` (ref `hsteghffpjwjqjlfqmcq`, Teslim org). Keys go in `.env.local` (see `.env.example`); they're not in the repo.
+- Next.js 16: `middleware.ts` is now `src/proxy.ts`; read `node_modules/next/dist/docs/` before using unfamiliar APIs (see AGENTS.md).
+- Don't read `Date.now()` during render in components that are prerendered; use `useNow()` (returns null on the server).
