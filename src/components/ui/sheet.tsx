@@ -49,7 +49,7 @@ export function Sheet({
         )}
       >
         <div className="shrink-0 border-b border-hairline px-5 pb-4 pt-5">{header}</div>
-        <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4">{children}</div>
+        <div data-sheet-scroll className="flex-1 overflow-y-auto overscroll-contain px-4 py-4">{children}</div>
       </aside>
     );
   }
@@ -168,6 +168,7 @@ function BottomSheet({
         {header}
       </div>
       <div
+        data-sheet-scroll
         className="flex-1 overflow-y-auto overscroll-contain px-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
         style={{ touchAction: "pan-y" }}
       >

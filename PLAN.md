@@ -175,12 +175,17 @@ About 2.5–3 weeks in total. Phases 0–6 give a usable version in about 10 day
 - [x] Phase 0: setup (Next.js 16, Tailwind v4, sticker tokens, GitHub, Vercel)
 - [x] Phase 1: database (migrations in `supabase/migrations`, 27 rule tests pass, Lagos demo data)
 - [x] Phase 2: design system (`/design` showcase)
-- [ ] Phase 3: map + nearby list. **Code written, builds and lints, not yet checked in a browser.**
-  Branch `phase-3-map`. Files: `src/app/map/*`, `src/components/map/*`, `src/lib/map/style.ts`,
-  `src/lib/queries/*`, `src/lib/geo.ts`, `src/hooks/use-geolocation.ts`, `src/app/providers.tsx`.
-  Next: open `/map`, check pins, list, filters, search, locate button, bottom sheet on phone size; then merge to `main`.
+- [x] Phase 3: map + nearby list. Checked in a browser (Playwright, 1440×900 and 390×844) with real Supabase
+  data replayed and a stand-in base map, because the cloud machine couldn't reach Supabase or OpenFreeMap.
+  Fixed: MapLibre's worker never loaded under Turbopack (no streets or water drew), map now centres in the
+  space beside the panel / above the sheet, a spot with a "just stocked" post no longer shows two pins,
+  lists sort by the distance shown on the cards, tapping a pin on a phone scrolls its card into view.
+  Still to see on a real phone: the recoloured OpenFreeMap streets and live Photon search.
+- [ ] Phase 4: post and spot pages (`/p/[id]`, `/s/[id]`).
 
 Notes for whoever continues:
 - Supabase project `fridgemap` (ref `hsteghffpjwjqjlfqmcq`, Teslim org). Keys go in `.env.local` (see `.env.example`); they're not in the repo.
 - Next.js 16: `middleware.ts` is now `src/proxy.ts`; read `node_modules/next/dist/docs/` before using unfamiliar APIs (see AGENTS.md).
+- Cloud sessions: use the "fridgemap" cloud environment (allows Supabase, OpenFreeMap, Photon, Google Fonts and holds the public Supabase keys). The Default one blocks those hosts.
+- MapLibre's worker URL is set in `src/components/map/fridge-map.tsx`; keep it if you upgrade maplibre-gl.
 - Don't read `Date.now()` during render in components that are prerendered; use `useNow()` (returns null on the server).
