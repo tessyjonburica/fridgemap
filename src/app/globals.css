@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+/* =========================================================
+   FridgeMap design tokens: warm-sticker-ui style
+   Use as Tailwind classes: bg-paper, text-ink, bg-deep, text-accent,
+   bg-mint, rounded-card, shadow-soft, font-sans, etc.
+   ========================================================= */
+
+@theme {
+  /* Brand */
+  --color-deep: #0f3934;
+  --color-deep-hover: #1a4a3f;
+  --color-deep-press: #061816;
+  --color-accent: #7ad371;
+  --color-accent-hover: #8ddf85;
+
+  /* Text */
+  --color-ink: #0a2623;
+  --color-ink-70: rgb(10 38 35 / 0.7);
+  --color-ink-muted: #8fa3a1;
+
+  /* Surfaces */
+  --color-paper: #fffdf2;
+  --color-section: #eff4f0;
+  --color-footer: #0f0f0f;
+
+  /* Lines */
+  --color-hairline: rgb(0 0 0 / 0.1);
+  --color-hairline-dark: rgb(255 255 255 / 0.3);
+
+  /* Pastels */
+  --color-mint: #e6f7e5;
+  --color-butter: #faf2d6;
+  --color-sky: #dcebfc;
+  --color-blush: #ffe9e9;
+  --color-peach: #fde8dc;
+  --color-aqua: #d9f5ee;
+
+  /* States */
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+  --color-error: #ef4444;
+
+  /* Type */
+  --font-sans: var(--font-questrial), ui-rounded, "Segoe UI", system-ui, sans-serif;
+
+  /* Shape */
+  --radius-card: 1.5rem;
+  --radius-card-sm: 1rem;
+  --radius-tile: 5px;
+
+  /* Shadows (ink-tinted, use sparingly) */
+  --shadow-soft-sm: 0 1px 3px #0a26230f, 0 1px 2px #0a26230a;
+  --shadow-soft: 0 4px 16px #0a26231a, 0 2px 6px #0a26230f;
+  --shadow-soft-lg: 0 8px 32px #0a26231f, 0 4px 12px #0a262314;
+  --shadow-soft-xl: 0 20px 60px #0a262326;
+
+  /* Motion */
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-float: float 4s var(--ease-soft) infinite;
+  --animate-marquee: marquee 30s linear infinite;
+  --animate-slide-up: slide-up 0.6s var(--ease-out-soft) both;
+  --animate-pop-in: pop-in 0.35s var(--ease-out-soft) both;
+  --animate-pulse-ring: pulse-ring 1.6s var(--ease-out-soft) infinite;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(var(--rot, 0deg)); }
+    50% { transform: translateY(-8px) rotate(var(--rot, 0deg)); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-33.33%); }
+  }
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: translateY(10px) scale(0.95); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes pulse-ring {
+    from { opacity: 1; transform: scale(0.8); }
+    to { opacity: 0; transform: scale(2); }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+  h1, h2, h3, h4 {
+    @apply font-normal;
+  }
+  ::selection {
+    @apply bg-accent text-ink;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}
+
+/* Hand-drawn grid texture (sketched graph paper) */
+@utility grid-texture {
+  --grid-line: rgb(255 255 255 / 0.06);
+  background-image:
+    repeating-linear-gradient(90deg, var(--grid-line) 0 1.5px, transparent 1.5px 55px),
+    repeating-linear-gradient(74deg, var(--grid-line) 0 1.5px, transparent 1.5px 57px);
+}
+@utility grid-texture-light {
+  --grid-line: rgb(10 38 35 / 0.05);
+  background-image:
+    repeating-linear-gradient(90deg, var(--grid-line) 0 1.5px, transparent 1.5px 55px),
+    repeating-linear-gradient(74deg, var(--grid-line) 0 1.5px, transparent 1.5px 57px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

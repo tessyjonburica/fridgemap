@@ -1,0 +1,34 @@
+import type { Metadata, Viewport } from "next";
+import { Questrial } from "next/font/google";
+import "./globals.css";
+
+const questrial = Questrial({
+  variable: "--font-questrial",
+  weight: "400",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: {
+    default: "FridgeMap: free food, right around the corner",
+    template: "%s · FridgeMap",
+  },
+  description:
+    "A live map of free food nearby. Share extra food in seconds, or find food near you and reserve a portion.",
+  applicationName: "FridgeMap",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0F3934",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="en" className={`${questrial.variable} h-full`}>
+      <body className="flex min-h-full flex-col">{children}</body>
+    </html>
+  );
+}

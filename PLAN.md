@@ -1,0 +1,171 @@
+# FridgeMap — Version 1 plan
+
+> Working name. A live map of free food nearby. Anyone can share food in seconds; anyone who needs food can find it, reserve a portion and collect it.
+
+## Brief
+
+- **Use cases (year-round):** party and event leftovers, bakery and restaurant end-of-day surplus, community fridges, church and NGO food drives, home cooks with extra. Festive periods are one strong example, not the whole idea.
+- **Goals:** usable by anyone on a cheap phone, friendly, genuinely helpful, beautiful (warm-sticker-ui skill).
+- **Online only.** No offline mode in v1.
+- **Not in v1:** offline mode, notifications, recurring posts, host dashboards, chat, payments, delivery, native apps, SMS or USSD access.
+
+## Users and main journeys
+
+| User | Journey | Target |
+|---|---|---|
+| Finder | Open app → food near me → open post → "I'm coming" → directions → collect | Under 30s to reserve. Browsing needs no account. |
+| Giver | "Share food" → tap food tags → portions → pickup window → location → post | Under 30s to post |
+| Giver after posting | Watch portions drop → "All gone" → thank-you moment | One tap |
+| Anyone | Report a bad post | Two taps |
+| Admin | Review reports → hide post or block user; approve spots | `/admin` |
+
+## Product rules
+
+- **Drop:** one-off food. The giver picks a pickup window of 30 minutes to 8 hours. It disappears when the window ends or the giver marks it all gone.
+- **Spot:** a place that regularly has food (fridge, food bank, church, restaurant). Anyone can suggest one; an admin approves it. Givers post a "just stocked" update to a spot, and that update follows the same rules as a drop.
+- **Reservations:** one per person per post, 1–4 portions, can be cancelled, never over-booked.
+- **Location privacy:** exact or approximate. With approximate, the public pin is shifted about 300m, and the exact address is shown only to the author and to people who reserved.
+- **Limits:** 5 posts per user per day. A post reported by 3 different people is hidden automatically. Blocked users can't post or reserve.
+- **Wording:** "Free food nearby", "I'm coming", "All gone, thank you!". Never "needy" or "charity".
+
+## Tech stack
+
+| Area | Choice |
+|---|---|
+| Framework | Next.js (App Router) + TypeScript (strict) |
+| Styling | Tailwind CSS v4, tokens from the warm-sticker-ui skill |
+| Motion | Motion (Framer Motion) |
+| Database | Supabase Postgres + PostGIS |
+| Auth | Supabase Auth: email magic link + Google |
+| Live updates | Supabase Realtime |
+| Photos | Supabase Storage, shrunk in the browser first (WebP, about 1200px) |
+| Map | MapLibre GL via react-map-gl + OpenFreeMap tiles, recolored cream and green |
+| Address search | Photon (OpenStreetMap) |
+| Forms and validation | react-hook-form + Zod (one shared schema) |
+| Data loading | Server Components + Server Actions; TanStack Query for live client data |
+| Testing | Vitest, Playwright, SQL tests for security rules |
+| Quality | ESLint, Prettier, generated database types |
+| Hosting | Vercel + Supabase free tier |
+| Analytics | Vercel Analytics |
+
+## Pages
+
+| Route | Purpose |
+|---|---|
+| `/` | Landing page in the sticker style: hero, how it works, who it's for, live impact numbers, FAQ, call to action |
+| `/map` | Main app: full-screen map with pins + bottom sheet listing food nearby, with filters |
+| `/p/[id]` | Post detail: shareable, with a WhatsApp/X link preview image |
+| `/s/[id]` | Spot detail and its latest updates |
+| `/share` | 3-step posting flow (sign-in required) |
+| `/me` | My posts (live counts, edit, extend, all gone) and my reservations |
+| `/signin` | Magic link + Google |
+| `/suggest-spot` | Suggest a spot |
+| `/admin` | Reports, hide posts, block users, approve spots |
+| `/safety`, `/terms`, `/privacy`, `/about` | Food-safety guidance and legal pages |
+
+## Data model
+
+```
+profiles      id (=auth user), display_name, avatar_url, role (user|admin),
+              is_blocked, shares_count, created_at
+
+spots         id, name, description, kind (fridge|food_bank|church|restaurant|other),
+              location geography(Point), address, hours_text,
+              status (pending|approved|rejected), suggested_by, created_at
+
+posts         id, author_id, spot_id (nullable), kind (drop|spot_update),
+              title, tags text[], note, photo_path,
+              portions_total, portions_left,
+              public_location geography(Point), area_label,
+              location_mode (exact|approximate),
+              starts_at, ends_at, status (active|all_gone|expired|hidden),
+              created_at
+
+post_private  post_id, exact_location geography(Point), exact_address, pickup_instructions
+
+reservations  id, post_id, user_id, portions, status (active|cancelled|collected),
+              created_at, unique(post_id, user_id)
+
+reports       id, post_id, reporter_id, reason, note, created_at,
+              unique(post_id, reporter_id)
+```
+
+**Database functions and jobs**
+- `nearby_posts(lat, lng, radius_m, filters)`: active posts by distance, using a GiST spatial index.
+- `reserve_portions(post_id, n)`: locks the row, so the last portion can't be taken twice.
+- `cancel_reservation(id)`: returns the portions.
+- `get_pickup_details(post_id)`: returns the exact address only to the author or to someone who reserved.
+- Triggers: auto-hide a post at 3 reports; enforce 5 posts per user per day; keep `shares_count` up to date.
+- `pg_cron` every 5 minutes marks posts as expired. Queries also filter on `ends_at`, so nothing stale shows even if the job runs late.
+
+**Row-level security:** anyone can read active public posts and approved spots. Only the author can edit a post. People can only see their own reservations. `post_private` is readable only through `get_pickup_details`. Only admins can moderate.
+
+`post_private` is its own table so the exact address can never leak through a Realtime broadcast.
+
+## Design (warm-sticker-ui)
+
+- Cream `#FFFDF2`, deep green `#0F3934`, leaf green `#7AD371`, Questrial font, pill buttons, 24px cards.
+- Map: cream base, soft green parks, muted roads. Sticker-style pins colored by freshness.
+- Bottom sheet that can be dragged on mobile; side panel on desktop.
+- Post cards: pastel background per food type, food stickers, portions bar, countdown.
+- Motion: new pins pop in, portion counts tick down, the sheet springs, a sticker burst plays on "All gone".
+- Friendly empty, loading and error states. Mobile-first, large tap targets, AA contrast, reduced-motion support.
+
+## Project structure
+
+```
+app/            (marketing) map p/[id] s/[id] share me signin suggest-spot admin (legal) api/og
+components/     ui/ map/ posts/ stickers/
+lib/            supabase/ geo/ validation/ utils/
+hooks/          useNearbyPosts useRealtimePosts useGeolocation
+supabase/       migrations/ seed.sql tests/
+styles/         tokens.css
+tests/          unit/ e2e/
+```
+
+## Build phases
+
+| # | Phase | Done when | Days |
+|---|---|---|---|
+| 0 | Setup | Next.js + TS + Tailwind + tokens, Supabase linked, lint/format, Vercel preview deploy | 1 |
+| 1 | Database | Tables, PostGIS, RLS, functions, triggers, cron, seed data, generated types | 2 |
+| 2 | Design system | Buttons, cards, chips, sheet, stickers, empty/loading states | 1–2 |
+| 3 | Map + nearby list | Map, pins, sheet, filters, "use my location" + address search | 2–3 |
+| 4 | Post and spot pages | Detail pages, countdown, directions, WhatsApp share, link preview images | 1–2 |
+| 5 | Auth + share flow | Sign-in, 3-step posting, photo shrinking, location privacy | 2 |
+| 6 | Reservations + live updates | "I'm coming", cancel, live counts, live pins, My posts, All gone | 2 |
+| 7 | Safety + admin | Reports, auto-hide, limits, admin page, spot suggestions | 1–2 |
+| 8 | Landing + legal | Sticker-style landing page, impact numbers, FAQ, legal and safety pages | 1–2 |
+| 9 | Polish + launch | Accessibility, speed on 3G, tests, README + architecture diagram, demo video, production deploy | 2 |
+
+About 2.5–3 weeks in total. Phases 0–6 give a usable version in about 10 days.
+
+## Definition of done
+
+- A finder reserves food in under 30s; a giver posts in under 30s.
+- Portions can't be over-booked under concurrent taps.
+- Exact addresses are never exposed to people who shouldn't see them (tested).
+- Expired posts never show.
+- Lighthouse mobile performance ≥ 90; keyboard and screen-reader friendly; AA contrast.
+- Key journeys covered by Playwright tests; security rules covered by SQL tests.
+- Live on a public URL with a README, architecture diagram and demo video.
+
+## Risks
+
+| Risk | Plan |
+|---|---|
+| Empty map at launch | Seed real spots; "Suggest a spot" form; friendly empty state |
+| Fake or bad posts | Sign-in to post, daily limits, reports with auto-hide, admin blocking |
+| Food safety | Giver checklist, safety page, short pickup windows for cooked food |
+| Giver privacy | Approximate location; exact address only for people who reserved |
+| No-shows hogging portions | Max 4 portions per reservation, reservations end with the window, giver sees the count |
+| Free-tier limits | Shrunk images, indexed queries |
+
+## Open decisions
+
+- [ ] Name (keep "FridgeMap" for now?)
+- [ ] Launch city (default map view + seed spots)
+- [ ] Supabase: create a new project on the connected account, or the user provides one
+- [x] Project location: `C:\Users\USER\Desktop\fridgemap`
+- [ ] Sign-in: email magic link + Google (phone/SMS later)
+- [ ] GitHub repo from day one?
