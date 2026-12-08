@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { LogOut } from "lucide-react";
+import { LogOut, UserRound, Utensils } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils/cn";
 
 type State = { status: "loading" } | { status: "out" } | { status: "in"; email: string | null };
 
 /** "Sign in" link, or the signed-in person's initial with a small menu. */
-export function AccountButton({ className }: { className?: string }) {
+export function AccountButton({ className, compact = false }: { className?: string; compact?: boolean }) {
   const [pathname, setPathname] = useState<string | null>(null);
   const [state, setState] = useState<State>({ status: "loading" });
   const [open, setOpen] = useState(false);
@@ -50,6 +50,20 @@ export function AccountButton({ className }: { className?: string }) {
 
   if (state.status === "out") {
     const next = pathname && pathname !== "/" && pathname !== "/signin" ? `?next=${encodeURIComponent(pathname)}` : "";
+    if (compact) {
+      return (
+        <Link
+          href={`/signin${next}`}
+          aria-label="Sign in"
+          className={cn(
+            "grid size-11 place-items-center rounded-full border border-hairline bg-white text-ink-70 shadow-soft-sm transition-colors hover:text-ink",
+            className,
+          )}
+        >
+          <UserRound className="size-5" aria-hidden />
+        </Link>
+      );
+    }
     return (
       <Link
         href={`/signin${next}`}
@@ -82,6 +96,14 @@ export function AccountButton({ className }: { className?: string }) {
           className="absolute right-0 top-[calc(100%+8px)] z-50 w-64 animate-pop-in rounded-3xl border border-hairline bg-white p-2 shadow-soft-lg"
         >
           <p className="truncate px-3 py-2 text-xs text-ink-muted">Signed in as {state.email ?? "you"}</p>
+          <Link
+            href="/me"
+            role="menuitem"
+            className="flex w-full items-center gap-2.5 rounded-2xl px-3 py-2.5 text-left text-[15px] text-ink hover:bg-section"
+          >
+            <Utensils className="size-4 text-ink-70" aria-hidden />
+            My food
+          </Link>
           <form action="/auth/signout" method="post">
             <button
               type="submit"

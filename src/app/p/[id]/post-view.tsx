@@ -5,19 +5,20 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { CalendarClock, ChevronRight, Info, MapPin, Navigation, ShieldCheck } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { CalendarClock, ChevronRight, Info, MapPin, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import { PASTEL_BG, pastelForTags } from "@/lib/food";
 import { freshness, timeAgo, timeLeft } from "@/lib/format";
-import { directionsUrl } from "@/lib/share";
 import { createClient } from "@/lib/supabase/client";
 import { postPhotoUrl } from "@/lib/supabase/public";
 import type { PostDetail } from "@/lib/queries/detail";
 import { useNow } from "@/hooks/use-now";
+import { liveFields, usePostChanges, type LivePostFields } from "@/hooks/use-realtime-posts";
+import { ReservePanel } from "./reserve-panel";
 import { FoodSticker, FridgeSticker, SparkleSticker } from "@/components/stickers/stickers";
 import { Badge } from "@/components/ui/badge";
-import { Button, ButtonLink, buttonStyles } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { FoodTagBadge } from "@/components/ui/chip";
 import { Countdown } from "@/components/ui/countdown";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -29,10 +30,15 @@ const MiniMap = dynamic(() => import("@/components/map/mini-map").then((m) => m.
   loading: () => <div className="h-full w-full bg-[#F4F1E3]" aria-hidden />,
 });
 
-/** Keep portions and status fresh while the page is open. Live push arrives in phase 6. */
+/**
+ * Portions and status, live. Realtime pushes changes as they happen; a slow poll
+ * catches anything missed (and posts that were hidden, which are never pushed).
+ */
 function useLivePost(initial: PostDetail) {
-  return useQuery({
-    queryKey: ["post-live", initial.id],
+  const queryClient = useQueryClient();
+  const key = ["post-live", initial.id];
+  const query = useQuery({
+    queryKey: key,
     queryFn: async () => {
       const { data, error } = await createClient()
         .from("posts")
@@ -48,8 +54,18 @@ function useLivePost(initial: PostDetail) {
       status: initial.status,
       ends_at: initial.ends_at,
     },
-    refetchInterval: 30_000,
+    refetchInterval: 60_000,
   });
+
+  const patch = (fields: Partial<LivePostFields>) =>
+    queryClient.setQueryData<LivePostFields | null>(key, (prev) => (prev ? { ...prev, ...fields } : prev));
+
+  usePostChanges(`id=eq.${initial.id}`, (change) => {
+    if (change.eventType === "UPDATE") patch(liveFields(change.new));
+    if (change.eventType === "DELETE") queryClient.setQueryData(key, null);
+  });
+
+  return { live: query.data, patch };
 }
 
 /** True once after posting (?new=1); the flag is removed so a refresh or shared link won't show it. */
@@ -72,13 +88,14 @@ function clock(iso: string) {
 export function PostView({ initial, url }: { initial: PostDetail; url: string }) {
   const now = useNow();
   const justPosted = useJustPosted();
-  const live = useLivePost(initial).data;
+  const { live, patch } = useLivePost(initial);
   const post = { ...initial, ...(live ?? {}) };
   const removed = live === null; // hidden or deleted since the page loaded
 
   const ended = post.status === "expired" || (now !== null && timeLeft(post.ends_at, now).ended);
   const allGone = post.status === "all_gone" || (post.status === "active" && post.portions_left === 0 && !ended);
   const open = post.status === "active" && !ended && post.portions_left > 0 && !removed;
+  const inWindow = post.status === "active" && !ended && !removed;
   const notStarted = now !== null && Date.parse(post.starts_at) > now;
   const fresh = now === null ? "active" : freshness(post.created_at, post.ends_at, now);
   const approximate = post.location_mode === "approximate";
@@ -173,32 +190,25 @@ export function PostView({ initial, url }: { initial: PostDetail; url: string })
         {now !== null ? <p className="mt-3 text-xs text-ink-muted">Posted {timeAgo(post.created_at, now)}</p> : null}
       </section>
 
-      {/* Actions */}
-      {open ? (
-        <div className="space-y-2">
-          <div className="grid gap-2 sm:grid-cols-2">
-            <Button size="lg" disabled aria-describedby="reserve-soon">
-              I&apos;m coming
-            </Button>
-            <a
-              href={directionsUrl(post.lat, post.lng)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={buttonStyles({ variant: "ghost", size: "lg" })}
-            >
-              <Navigation className="size-5" aria-hidden />
-              {approximate ? "Directions to the area" : "Directions"}
-            </a>
-          </div>
-          <p id="reserve-soon" className="text-center text-xs text-ink-muted">
-            Reserving a portion is coming soon. For now, head over before it runs out.
-          </p>
-        </div>
-      ) : (
-        <ButtonLink href="/map" size="lg" arrow className="w-full">
+      {/* Actions: reserve / your reservation / giver controls */}
+      <ReservePanel
+        postId={post.id}
+        authorId={post.author_id}
+        lat={post.lat}
+        lng={post.lng}
+        approximate={approximate}
+        portionsLeft={post.portions_left}
+        portionsTotal={post.portions_total}
+        open={open}
+        live={inWindow}
+        allGone={allGone}
+        onLocalChange={patch}
+      />
+      {!open ? (
+        <ButtonLink href="/map" size="lg" variant={inWindow ? "ghost" : "primary"} arrow className="w-full">
           Find other food nearby
         </ButtonLink>
-      )}
+      ) : null}
 
       {/* Where */}
       <section className="overflow-hidden rounded-card-sm border-2 border-hairline bg-white" aria-label="Where">

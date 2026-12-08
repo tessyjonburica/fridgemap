@@ -12,11 +12,12 @@ export function isUuid(id: string): boolean {
 }
 
 export const POST_FIELDS =
-  "id, kind, spot_id, title, tags, note, photo_path, portions_total, portions_left, lat, lng, area_label, location_mode, starts_at, ends_at, status, is_demo, created_at" as const;
+  "id, author_id, kind, spot_id, title, tags, note, photo_path, portions_total, portions_left, lat, lng, area_label, location_mode, starts_at, ends_at, status, is_demo, created_at" as const;
 
 export type PostDetail = Pick<
   PostRow,
   | "id"
+  | "author_id"
   | "kind"
   | "spot_id"
   | "title"

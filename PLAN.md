@@ -209,7 +209,24 @@ About 2.5–3 weeks in total. Phases 0–6 give a usable version in about 10 day
   `https://fridgemap-green.vercel.app`, and Redirect URLs `https://fridgemap-green.vercel.app/auth/callback`,
   `https://*-tessyjonburicas-projects.vercel.app/**` (previews) and
   `http://localhost:3000/auth/callback`. Without this the email link goes to the wrong place.
-- [ ] Phase 6: reservations + live updates.
+- [x] Phase 6: reservations + live updates. Branch `claude/project-thread-0u9eld`. No database changes: it uses
+  the `reserve_portions`, `cancel_reservation`, `mark_all_gone`, `update_post` and `get_pickup_details`
+  functions and the Realtime publication on `posts` from phase 1.
+  `/p/[id]`: "I'm coming" with a 1–4 portions stepper (never more than are left). Signed out, it goes to
+  `/signin?next=/p/<id>`. After reserving: "N portions saved for you" card with a sticker burst, the exact
+  address and pickup instructions (also for approximate posts), directions to the exact spot, and a
+  two-tap cancel. Friendly messages for every error code (e.g. someone took the last portion). The giver
+  sees "This is your food", how many portions are reserved, and All gone (confirm, then a thank-you burst).
+  Live: the post page, `/me` and the map subscribe to `postgres_changes` on `posts` (RLS still applies;
+  `post_private` is not published). Counts and pins update in place; new posts trigger one batched
+  refetch and their pins pop in. Slow polling (60–120 s) stays as a fallback.
+  `/me` ("My food", sign-in required, linked from the account menu): reservations you're picking up
+  (pickup details, cancel) and your posts with live portions, reserved count, +30 min / +1 h (capped at
+  8 h from now) and All gone, plus earlier posts. The phone map header now has the account button.
+  Checked at 412×915 (Pixel 7) and 1440×900 with Playwright against a local stand-in for Supabase,
+  including its Realtime socket: reserve, live drop on another screen, cancel, map pin count, extend,
+  All gone, no console errors. Still to see with the real Supabase: Realtime on the preview deploy.
+  Not done here: editing a post's title/tags/note from `/me` (only the window can be changed).
 
 Notes for whoever continues:
 - Supabase project `fridgemap` (ref `hsteghffpjwjqjlfqmcq`, Teslim org). Keys go in `.env.local` (see `.env.example`); they're not in the repo.

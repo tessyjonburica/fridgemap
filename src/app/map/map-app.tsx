@@ -11,6 +11,7 @@ import { formatDistance, timeLeft } from "@/lib/format";
 import { fetchNearbyPosts, fetchNearbySpots } from "@/lib/queries/nearby";
 import { useNow } from "@/hooks/use-now";
 import { useGeolocation } from "@/hooks/use-geolocation";
+import { useRealtimeNearby } from "@/hooks/use-realtime-posts";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { Sheet, type SheetSnap } from "@/components/ui/sheet";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -70,8 +71,11 @@ export function MapApp() {
     queryKey: ["nearby-posts", params.lat, params.lng, params.radius, tags?.join(",") ?? "all"],
     queryFn: () => fetchNearbyPosts({ ...params, tags }),
     placeholderData: keepPreviousData,
-    refetchInterval: 60_000,
+    // Live updates arrive over Realtime; this is a safety net if the socket drops.
+    refetchInterval: 120_000,
   });
+
+  useRealtimeNearby();
 
   const spotsQuery = useQuery({
     queryKey: ["nearby-spots", params.lat, params.lng, params.radius],
@@ -279,6 +283,7 @@ export function MapApp() {
           <ButtonLink href="/share" size="icon" aria-label="Share food" className="pointer-events-auto shadow-soft">
             <Plus className="size-5" />
           </ButtonLink>
+          <AccountButton compact className="pointer-events-auto" />
         </div>
       ) : null}
 
