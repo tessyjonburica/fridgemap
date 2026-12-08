@@ -23,5 +23,6 @@ export function radiusForBounds(center: LatLng, corner: LatLng): number {
 
 /** Round a coordinate so tiny map nudges don't trigger new requests. */
 export function roundCoord(n: number, step = 0.005): number {
-  return Math.round(n / step) * step;
+  // toFixed drops float noise (6.515000000000001) so cache keys and requests stay clean.
+  return Number((Math.round(n / step) * step).toFixed(6));
 }

@@ -3,12 +3,16 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import Map, { Marker, NavigationControl, type MapRef } from "react-map-gl/maplibre";
-import type { StyleSpecification } from "maplibre-gl";
+import { setWorkerUrl, type StyleSpecification } from "maplibre-gl";
 import { loadFridgeMapStyle } from "@/lib/map/style";
 import { DEFAULT_CENTER, DEFAULT_ZOOM, radiusForBounds, type LatLng } from "@/lib/geo";
 import { freshness } from "@/lib/format";
 import type { NearbyPost, NearbySpot } from "@/lib/queries/nearby";
 import { PostPin, SpotPin, UserDot, type PinTone } from "./pins";
+
+// MapLibre finds its worker next to its own file, which the bundler moves.
+// Point it at the worker file the bundler emits instead.
+setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href);
 
 export type MapViewport = { center: LatLng; radius: number; zoom: number };
 
@@ -62,6 +66,13 @@ export const FridgeMap = forwardRef<FridgeMapHandle, Props>(function FridgeMap(
     },
   }));
 
+  // Keep the map's visual centre clear of the side panel / bottom sheet.
+  const paddingKey = padding ? `${padding.top},${padding.right},${padding.bottom},${padding.left}` : "";
+  useEffect(() => {
+    if (padding) mapRef.current?.getMap().setPadding(padding);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paddingKey, style]);
+
   const report = () => {
     const map = mapRef.current;
     if (!map) return;
@@ -91,7 +102,7 @@ export const FridgeMap = forwardRef<FridgeMapHandle, Props>(function FridgeMap(
     <Map
       ref={mapRef}
       mapStyle={style}
-      initialViewState={{ latitude: DEFAULT_CENTER.lat, longitude: DEFAULT_CENTER.lng, zoom: DEFAULT_ZOOM }}
+      initialViewState={{ latitude: DEFAULT_CENTER.lat, longitude: DEFAULT_CENTER.lng, zoom: window.innerWidth < 768 ? DEFAULT_ZOOM - 0.75 : DEFAULT_ZOOM, padding }}
       style={{ width: "100%", height: "100%" }}
       minZoom={3}
       maxZoom={18}

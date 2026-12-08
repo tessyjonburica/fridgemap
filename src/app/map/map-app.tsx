@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { LocateFixed, Plus, RotateCw } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
@@ -78,6 +78,7 @@ export function MapApp() {
     placeholderData: keepPreviousData,
   });
 
+
   // Distances in the list are from you when we know where you are, else from the map centre.
   const origin: LatLng = geo.position ?? viewport.center;
 
@@ -87,35 +88,42 @@ export function MapApp() {
     if (filter === "ending" && now !== null) {
       return live.filter((p) => timeLeft(p.ends_at, now).minutes <= 60).sort((a, b) => a.ends_at.localeCompare(b.ends_at));
     }
-    return live;
-  }, [postsQuery.data, filter, now]);
+    return byDistance(live, origin);
+  }, [postsQuery.data, filter, now, origin]);
 
-  const spots = spotsQuery.data ?? [];
+  const spots = useMemo(() => byDistance(spotsQuery.data ?? [], origin), [spotsQuery.data, origin]);
   const showSpotsList = filter === "spots";
   const mapPosts = showSpotsList ? [] : posts;
+  // A spot with a live "just stocked" post already has that post's pin on top of it.
+  const stockedSpotIds = new Set(mapPosts.map((p) => p.spot_id).filter(Boolean));
+  const mapSpots = spots.filter((s) => !stockedSpotIds.has(s.id));
 
   const padding = isDesktop
     ? { top: 40, bottom: 40, left: 460, right: 40 }
     : { top: 120, bottom: typeof window === "undefined" ? 300 : Math.round(window.innerHeight * 0.5), left: 20, right: 20 };
 
+  // Scroll only the list, never the page. On phones the lower part of the sheet is
+  // off-screen, so bring the card to the top of the list rather than "nearest".
   const scrollCardIntoView = (id: string) => {
     requestAnimationFrame(() => {
-      listRef.current
-        ?.querySelector(`[data-item-id="${id}"]`)
-        ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      const card = listRef.current?.querySelector<HTMLElement>(`[data-item-id="${id}"]`);
+      const scroller = card?.closest<HTMLElement>("[data-sheet-scroll]");
+      if (!card || !scroller) return;
+      const top = card.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - 12;
+      const visible = top >= scroller.scrollTop && top + card.offsetHeight <= scroller.scrollTop + scroller.clientHeight;
+      if (isDesktop && visible) return;
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      scroller.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
     });
   };
 
-  const selectFromMap = useCallback(
-    (id: string, kind: "post" | "spot") => {
-      setSelected({ id, kind });
-      if (kind === "spot" && filter !== "spots") setFilter("spots");
-      if (kind === "post" && filter === "spots") setFilter("all");
-      if (!isDesktop && snap === "peek") setSnap("half");
-      scrollCardIntoView(id);
-    },
-    [filter, isDesktop, snap],
-  );
+  const selectFromMap = (id: string, kind: "post" | "spot") => {
+    setSelected({ id, kind });
+    if (kind === "spot" && filter !== "spots") setFilter("spots");
+    if (kind === "post" && filter === "spots") setFilter("all");
+    if (!isDesktop && snap === "peek") setSnap("half");
+    scrollCardIntoView(id);
+  };
 
   const selectFromList = (id: string, kind: "post" | "spot", at: LatLng) => {
     setSelected({ id, kind });
@@ -240,7 +248,7 @@ export function MapApp() {
         <FridgeMap
           ref={mapRef}
           posts={mapPosts}
-          spots={spots}
+          spots={mapSpots}
           selectedId={selected?.id ?? null}
           user={geo.position}
           now={now}
@@ -306,6 +314,11 @@ export function MapApp() {
       </Sheet>
     </div>
   );
+}
+
+/** Nearest first, measured from the same point the cards show distances from. */
+function byDistance<T extends { lat: number; lng: number }>(items: T[], origin: LatLng): T[] {
+  return [...items].sort((a, b) => distanceMeters(origin, a) - distanceMeters(origin, b));
 }
 
 function distanceFrom(origin: LatLng, p: { lat: number; lng: number }) {
