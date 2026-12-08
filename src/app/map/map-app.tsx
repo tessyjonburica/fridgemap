@@ -222,6 +222,7 @@ export function MapApp() {
               active={selected?.id === s.id}
               onSelect={() => selectFromList(s.id, "spot", { lat: s.lat, lng: s.lng })}
             />
+            {selected?.id === s.id ? <DetailsLink href={`/s/${s.id}`} label="See this spot" /> : null}
           </div>
         ))}
       </div>
@@ -236,6 +237,7 @@ export function MapApp() {
               active={selected?.id === p.id}
               onSelect={() => selectFromList(p.id, "post", { lat: p.lat, lng: p.lng })}
             />
+            {selected?.id === p.id ? <DetailsLink href={`/p/${p.id}`} label="See details" /> : null}
           </div>
         ))}
       </div>
@@ -313,6 +315,14 @@ export function MapApp() {
         </div>
       </Sheet>
     </div>
+  );
+}
+
+function DetailsLink({ href, label }: { href: string; label: string }) {
+  return (
+    <ButtonLink href={href} size="sm" arrow className="mt-2 w-full animate-pop-in">
+      {label}
+    </ButtonLink>
   );
 }
 

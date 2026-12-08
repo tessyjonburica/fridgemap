@@ -3,16 +3,13 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import Map, { Marker, NavigationControl, type MapRef } from "react-map-gl/maplibre";
-import { setWorkerUrl, type StyleSpecification } from "maplibre-gl";
+import type { StyleSpecification } from "maplibre-gl";
+import "@/lib/map/worker";
 import { loadFridgeMapStyle } from "@/lib/map/style";
 import { DEFAULT_CENTER, DEFAULT_ZOOM, radiusForBounds, type LatLng } from "@/lib/geo";
 import { freshness } from "@/lib/format";
 import type { NearbyPost, NearbySpot } from "@/lib/queries/nearby";
 import { PostPin, SpotPin, UserDot, type PinTone } from "./pins";
-
-// MapLibre finds its worker next to its own file, which the bundler moves.
-// Point it at the worker file the bundler emits instead.
-setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href);
 
 export type MapViewport = { center: LatLng; radius: number; zoom: number };
 
