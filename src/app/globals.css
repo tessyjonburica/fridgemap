@@ -133,3 +133,14 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Readable body text for the safety, about and legal pages. */
+@utility prose-fm {
+  @apply max-w-[68ch] text-[17px] leading-relaxed text-ink-70;
+  & > * + * { margin-top: 1rem; }
+  & ul { list-style: disc; padding-left: 1.25rem; }
+  & ul > li + li { margin-top: 0.5rem; }
+  & li::marker { color: var(--color-deep); }
+  & strong { color: var(--color-ink); font-weight: 400; }
+  & a { color: var(--color-deep); text-decoration: underline; text-underline-offset: 4px; }
+}

@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from "@/lib/contact";
 import { z } from "zod";
 import { FOOD_TAGS, FOOD_TAG_META, type FoodTag } from "@/lib/food";
 
@@ -82,7 +83,7 @@ export function postErrorMessage(code: string | undefined): string {
     case "not_authenticated":
       return "Please sign in again to share food.";
     case "blocked":
-      return "Your account can't post right now. If you think this is a mistake, contact us.";
+      return `Your account can't post right now. If you think this is a mistake, contact us at ${CONTACT_EMAIL}.`;
     case "rate_limited":
       return "You've shared 5 times in the last 24 hours, which is the daily limit. Thank you! Try again tomorrow.";
     case "invalid_window":
