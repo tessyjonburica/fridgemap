@@ -24,6 +24,7 @@ import { Countdown } from "@/components/ui/countdown";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PortionsBar } from "@/components/ui/portions-bar";
 import { ShareButtons } from "@/components/posts/share-buttons";
+import { ReportButton } from "@/components/posts/report-button";
 
 const MiniMap = dynamic(() => import("@/components/map/mini-map").then((m) => m.MiniMap), {
   ssr: false,
@@ -90,7 +91,8 @@ export function PostView({ initial, url }: { initial: PostDetail; url: string })
   const justPosted = useJustPosted();
   const { live, patch } = useLivePost(initial);
   const post = { ...initial, ...(live ?? {}) };
-  const removed = live === null; // hidden or deleted since the page loaded
+  // Hidden or deleted since the page loaded. (The giver can still read their own hidden post.)
+  const removed = live === null || post.status === "hidden";
 
   const ended = post.status === "expired" || (now !== null && timeLeft(post.ends_at, now).ended);
   const allGone = post.status === "all_gone" || (post.status === "active" && post.portions_left === 0 && !ended);
@@ -108,7 +110,11 @@ export function PostView({ initial, url }: { initial: PostDetail; url: string })
       <EmptyState
         mood="sleepy"
         title="This post was taken down"
-        description="It's no longer on FridgeMap. There may be other food close by."
+        description={
+          live?.status === "hidden"
+            ? "It was hidden after reports and is waiting for the FridgeMap team to check it. There may be other food close by."
+            : "It's no longer on FridgeMap. There may be other food close by."
+        }
         action={<ButtonLink href="/map" arrow>See food nearby</ButtonLink>}
       />
     );
@@ -267,6 +273,8 @@ export function PostView({ initial, url }: { initial: PostDetail; url: string })
         <ShieldCheck className="size-4 shrink-0 text-deep" aria-hidden />
         Food is shared by neighbours, not checked by FridgeMap. Look, smell and trust your gut before eating, and keep cooked food cool.
       </p>
+
+      {!post.is_demo ? <ReportButton postId={post.id} authorId={post.author_id} /> : null}
     </article>
   );
 }

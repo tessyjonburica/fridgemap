@@ -227,6 +227,26 @@ About 2.5–3 weeks in total. Phases 0–6 give a usable version in about 10 day
   including its Realtime socket: reserve, live drop on another screen, cancel, map pin count, extend,
   All gone, no console errors. Still to see with the real Supabase: Realtime on the preview deploy.
   Not done here: editing a post's title/tags/note from `/me` (only the window can be changed).
+- [ ] Phase 7: safety + admin. Branch `claude/project-thread-w0a7b4`. Built and checked; waiting for the
+  database migration to be applied on Supabase and for merge.
+  Database: `supabase/migrations/20261208000006_safety_admin.sql` adds `report_post` (one report per person,
+  reporting twice is fine), a "read own" policy on `reports`, `my_account_status` (blocked, admin, posts in the
+  last 24 h and when the next one is allowed), `suggest_spot` (3 a day, starts `pending`) and admin functions
+  `admin_report_queue`, `admin_set_post_hidden` (putting a post back clears its reports), `admin_dismiss_reports`,
+  `admin_search_users`, `admin_set_user_blocked` (admins can't be blocked), `admin_spot_queue`,
+  `admin_set_spot_status`. The 3-report auto-hide trigger is from phase 1. Tests: `supabase/tests/safety_admin_test.sql` (22).
+  `/p/[id]`: "Report a problem" → tap a reason (two taps), then "Thanks, you reported this"; a hidden post shows
+  "hidden after reports". Not shown to the giver, on demo posts or to blocked accounts.
+  Limits: `/share` shows a "You've shared 5 times today" card with the time you can share again; blocked accounts
+  get an "Your account is paused" card on `/share`, `/suggest-spot`, `/me` and instead of "I'm coming".
+  `/admin` (admins only, others see a friendly "for the FridgeMap team" page): Reports (hidden posts first; put
+  back, hide, looks fine, block giver with a second tap), Spots (approve, reject, undo), People (search by name
+  or email; empty search lists blocked people). Account menu gets "Suggest a spot" and, for admins, "Admin".
+  `/suggest-spot` (sign-in required): name, kind, pin with address search / "I'm there now", area filled in from
+  the pin, hours, address, notes, then a thank-you screen. `/me` lists your suggestions and their status.
+  Checked at 412×915 (Pixel 7) and 1440×900 with Playwright against a local stand-in for Supabase (report,
+  daily limit, blocked, admin tabs and actions, non-admin, suggest a spot), no console errors.
+  To make someone an admin: `update public.profiles set role = 'admin' where id = '<user id>';` (they must sign in once first).
 
 Notes for whoever continues:
 - Supabase project `fridgemap` (ref `hsteghffpjwjqjlfqmcq`, Teslim org). Keys go in `.env.local` (see `.env.example`); they're not in the repo.

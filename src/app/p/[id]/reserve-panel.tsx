@@ -15,6 +15,8 @@ import {
   type ReservationError,
 } from "@/lib/reservations";
 import { useSessionUser } from "@/hooks/use-session-user";
+import { useAccountStatus } from "@/hooks/use-account-status";
+import { BlockedNotice } from "@/components/safety/blocked-notice";
 import type { LivePostFields } from "@/hooks/use-realtime-posts";
 import { Button, ButtonLink, buttonStyles } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -101,6 +103,7 @@ function FinderPanel({ userId, ...props }: Props & { userId: string }) {
     queryKey: reservationKey,
     queryFn: () => fetchMyReservation(postId, userId),
   });
+  const account = useAccountStatus(userId);
   const reserved = reservation.data ?? null;
 
   const pickup = useQuery({
@@ -216,6 +219,7 @@ function FinderPanel({ userId, ...props }: Props & { userId: string }) {
   }
 
   if (!open) return null;
+  if (account.data?.is_blocked || reserve.error?.code === "blocked") return <BlockedNotice />;
 
   return (
     <div className="space-y-3 rounded-card-sm border-2 border-hairline bg-white p-5">

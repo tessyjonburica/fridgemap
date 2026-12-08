@@ -3,7 +3,10 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { DetailShell } from "@/components/layout/detail-shell";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getSessionUser } from "@/lib/auth";
+import { getAccountStatus, getSessionUser } from "@/lib/auth";
+import { ButtonLink } from "@/components/ui/button";
+import { BlockedNotice } from "@/components/safety/blocked-notice";
+import { DailyLimitNotice } from "@/components/safety/daily-limit-notice";
 import { ShareFlow } from "./share-flow";
 
 export const metadata: Metadata = {
@@ -25,6 +28,20 @@ export default function SharePage() {
 async function ShareGate() {
   const user = await getSessionUser();
   if (!user) redirect("/signin?next=/share");
+  const status = await getAccountStatus();
+  if (status?.isBlocked) {
+    return (
+      <div className="space-y-4">
+        <BlockedNotice />
+        <ButtonLink href="/map" variant="ghost" arrow>
+          See food nearby
+        </ButtonLink>
+      </div>
+    );
+  }
+  if (status && status.postsLast24h >= status.dailyLimit) {
+    return <DailyLimitNotice limit={status.dailyLimit} nextPostAt={status.nextPostAt} />;
+  }
   return <ShareFlow userId={user.id} />;
 }
 

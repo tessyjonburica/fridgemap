@@ -315,9 +315,86 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_dismiss_reports: { Args: { p_post_id: string }; Returns: undefined }
+      admin_report_queue: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          area_label: string | null
+          author_blocked: boolean
+          author_email: string | null
+          author_id: string | null
+          author_is_admin: boolean
+          author_name: string | null
+          created_at: string
+          ends_at: string
+          is_demo: boolean
+          last_reported_at: string
+          post_id: string
+          report_count: number
+          reports: Json
+          status: Database["public"]["Enums"]["post_status"]
+          tags: string[]
+          title: string
+        }[]
+      }
+      admin_search_users: {
+        Args: { p_query?: string }
+        Returns: {
+          created_at: string
+          display_name: string
+          email: string | null
+          id: string
+          is_admin: boolean
+          is_blocked: boolean
+          reports_received: number
+          shares_count: number
+        }[]
+      }
+      admin_set_post_hidden: {
+        Args: { p_hidden: boolean; p_post_id: string }
+        Returns: { id: string; status: Database["public"]["Enums"]["post_status"] }
+      }
+      admin_set_spot_status: {
+        Args: { p_spot_id: string; p_status: Database["public"]["Enums"]["spot_status"] }
+        Returns: {
+          address: string | null
+          area_label: string | null
+          created_at: string
+          description: string | null
+          hours_text: string | null
+          id: string
+          is_demo: boolean
+          kind: Database["public"]["Enums"]["spot_kind"]
+          lat: number | null
+          lng: number | null
+          location: unknown
+          name: string
+          status: Database["public"]["Enums"]["spot_status"]
+          suggested_by: string | null
+        }
+      }
       admin_set_user_blocked: {
         Args: { p_blocked: boolean; p_user_id: string }
         Returns: undefined
+      }
+      admin_spot_queue: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          address: string | null
+          area_label: string | null
+          created_at: string
+          description: string | null
+          hours_text: string | null
+          id: string
+          kind: Database["public"]["Enums"]["spot_kind"]
+          lat: number
+          lng: number
+          name: string
+          status: Database["public"]["Enums"]["spot_status"]
+          suggested_by: string | null
+          suggester_email: string | null
+          suggester_name: string | null
+        }[]
       }
       allowed_food_tags: { Args: Record<PropertyKey, never>; Returns: string[] }
       cancel_reservation: {
@@ -408,6 +485,16 @@ export type Database = {
         }[]
       }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      my_account_status: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          daily_limit: number
+          is_admin: boolean
+          is_blocked: boolean
+          next_post_at: string | null
+          posts_last_24h: number
+        }[]
+      }
       mark_all_gone: {
         Args: { p_post_id: string }
         Returns: {
@@ -495,6 +582,14 @@ export type Database = {
         Returns: undefined
       }
       remove_demo_data: { Args: Record<PropertyKey, never>; Returns: undefined }
+      report_post: {
+        Args: {
+          p_note?: string
+          p_post_id: string
+          p_reason: Database["public"]["Enums"]["report_reason"]
+        }
+        Returns: string
+      }
       reserve_portions: {
         Args: { p_portions?: number; p_post_id: string }
         Returns: {
@@ -511,6 +606,34 @@ export type Database = {
           to: "reservations"
           isOneToOne: true
           isSetofReturn: false
+        }
+      }
+      suggest_spot: {
+        Args: {
+          p_address?: string
+          p_area_label?: string
+          p_description?: string
+          p_hours_text?: string
+          p_kind: Database["public"]["Enums"]["spot_kind"]
+          p_lat: number
+          p_lng: number
+          p_name: string
+        }
+        Returns: {
+          address: string | null
+          area_label: string | null
+          created_at: string
+          description: string | null
+          hours_text: string | null
+          id: string
+          is_demo: boolean
+          kind: Database["public"]["Enums"]["spot_kind"]
+          lat: number | null
+          lng: number | null
+          location: unknown
+          name: string
+          status: Database["public"]["Enums"]["spot_status"]
+          suggested_by: string | null
         }
       }
       update_post: {
