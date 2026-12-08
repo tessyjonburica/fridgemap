@@ -227,8 +227,8 @@ About 2.5–3 weeks in total. Phases 0–6 give a usable version in about 10 day
   including its Realtime socket: reserve, live drop on another screen, cancel, map pin count, extend,
   All gone, no console errors. Still to see with the real Supabase: Realtime on the preview deploy.
   Not done here: editing a post's title/tags/note from `/me` (only the window can be changed).
-- [ ] Phase 7: safety + admin. Branch `claude/project-thread-w0a7b4`. Built and checked. Migration applied on
-  Supabase 2026-12-08 (by Teslim in the SQL editor); waiting for merge.
+- [x] Phase 7: safety + admin. Branch `claude/project-thread-w0a7b4` (PR 5, merged 2026-12-08). Migration applied on
+  Supabase 2026-12-08 (by Teslim in the SQL editor).
   Database: `supabase/migrations/20261208000006_safety_admin.sql` adds `report_post` (one report per person,
   reporting twice is fine), a "read own" policy on `reports`, `my_account_status` (blocked, admin, posts in the
   last 24 h and when the next one is allowed), `suggest_spot` (3 a day, starts `pending`) and admin functions
@@ -247,6 +247,19 @@ About 2.5–3 weeks in total. Phases 0–6 give a usable version in about 10 day
   Checked at 412×915 (Pixel 7) and 1440×900 with Playwright against a local stand-in for Supabase (report,
   daily limit, blocked, admin tabs and actions, non-admin, suggest a spot), no console errors.
   To make someone an admin: `update public.profiles set role = 'admin' where id = '<user id>';` (they must sign in once first).
+- [ ] Phase 8: landing + legal. Branch `claude/project-thread-94cmly`. No database changes (uses `impact_stats()` from phase 1).
+  Pages live in the `src/app/(marketing)` route group with a shared header (How it works, Food safety, About, account,
+  "Find food") and dark footer (`src/components/marketing`).
+  `/`: hero with a sticker post-card collage, a scrolling strip of where food comes from, How it works (finding and
+  sharing, 3 steps each), Who it's for (6 cards), live numbers (on the map now, portions picked up, times shared,
+  community spots; cached 1 minute, a friendly note if they can't load, "just getting started" line while there are no
+  real posts), FAQ (8 questions, no JavaScript), closing call to action.
+  `/safety`, `/terms`, `/privacy`, `/about`: shared `TextPage` layout with an "On this page" list. Privacy describes what
+  the app actually stores and the services it calls (Supabase, Vercel, OpenFreeMap, Photon, Google Maps directions).
+  Terms are under Nigerian law. Both are plain-language starting points, worth a lawyer's read before a wide launch.
+  Contact: `webvergy@gmail.com` (default in `src/lib/contact.ts`, `NEXT_PUBLIC_CONTACT_EMAIL` overrides). The paused
+  account card links to it with a subject line, and the blocked error messages name it. `/about#contact` has it too.
+  Checked at 390×844 and 1440×900 with Playwright (no console errors, no sideways scrolling).
 
 Notes for whoever continues:
 - Supabase project `fridgemap` (ref `hsteghffpjwjqjlfqmcq`, Teslim org). Keys go in `.env.local` (see `.env.example`); they're not in the repo.

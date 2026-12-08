@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from "@/lib/contact";
 import { createClient } from "@/lib/supabase/client";
 import type { Database } from "@/lib/supabase/database.types";
 
@@ -12,7 +13,7 @@ export function reservationErrorMessage(code: string | undefined): string {
     case "not_authenticated":
       return "Please sign in again to reserve.";
     case "blocked":
-      return "Your account can't reserve right now. If you think this is a mistake, contact us.";
+      return `Your account can't reserve right now. If you think this is a mistake, contact us at ${CONTACT_EMAIL}.`;
     case "not_enough_portions":
       return "Someone just reserved the last of it. Try fewer portions.";
     case "already_reserved":

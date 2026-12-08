@@ -74,7 +74,8 @@ export async function fetchAccountStatus(): Promise<AccountStatus | null> {
 
 export const BLOCKED_TITLE = "Your account is paused";
 export const BLOCKED_BODY =
-  "Someone on the FridgeMap team paused this account after reports, so it can't share food, reserve or suggest spots for now. You can still browse the map. If you think this is a mistake, contact the FridgeMap team and we'll take another look.";
+  "Someone on the FridgeMap team paused this account after reports, so it can't share food, reserve or suggest spots for now. You can still browse the map.";
+export const BLOCKED_CONTACT_PROMPT = "If you think this is a mistake,";
 
 /** "Tomorrow at 9:15 AM" style time for when the daily limit lifts. */
 export function limitLiftsAt(iso: string, now = Date.now()): string {
