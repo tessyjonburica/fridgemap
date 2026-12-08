@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarPlus, Navigation, PartyPopper, Plus } from "lucide-react";
+import { CalendarPlus, MapPinPlus, Navigation, PartyPopper, Plus } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import { PASTEL_BG, pastelForTags } from "@/lib/food";
 import { timeAgo, timeLeft } from "@/lib/format";
@@ -17,6 +17,9 @@ import {
   type ReservationError,
 } from "@/lib/reservations";
 import { useNow } from "@/hooks/use-now";
+import { useAccountStatus } from "@/hooks/use-account-status";
+import { BlockedNotice } from "@/components/safety/blocked-notice";
+import { SPOT_KIND_LABEL, type SpotKind } from "@/lib/spots";
 import { liveFields, usePostChanges } from "@/hooks/use-realtime-posts";
 import { FoodSticker } from "@/components/stickers/stickers";
 import { Badge } from "@/components/ui/badge";
@@ -72,6 +75,21 @@ export function MyFood({ userId }: { userId: string }) {
     refetchInterval: 60_000,
   });
 
+  const account = useAccountStatus(userId);
+  const spots = useQuery({
+    queryKey: ["my-spots", userId],
+    queryFn: async () => {
+      const { data, error } = await createClient()
+        .from("spots")
+        .select("id, name, kind, status, area_label, created_at")
+        .eq("suggested_by", userId)
+        .order("created_at", { ascending: false })
+        .limit(20);
+      if (error) throw new Error(error.message);
+      return (data ?? []) as MySpot[];
+    },
+  });
+
   // Your own posts: portions drop live as people reserve.
   usePostChanges(`author_id=eq.${userId}`, (change) => {
     if (change.eventType !== "UPDATE") {
@@ -116,6 +134,8 @@ export function MyFood({ userId }: { userId: string }) {
           Share food
         </ButtonLink>
       </div>
+
+      {account.data?.is_blocked ? <BlockedNotice /> : null}
 
       <section aria-labelledby="picking-up" className="space-y-3">
         <h2 id="picking-up" className="text-xl text-ink">
@@ -171,7 +191,52 @@ export function MyFood({ userId }: { userId: string }) {
           </>
         )}
       </section>
+
+      <section aria-labelledby="my-spots" className="space-y-3">
+        <div className="flex items-end justify-between gap-3">
+          <h2 id="my-spots" className="text-xl text-ink">
+            Spots you suggested
+          </h2>
+          <Link href="/suggest-spot" className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-sm text-deep hover:bg-black/5">
+            <MapPinPlus className="size-4" aria-hidden />
+            Suggest a spot
+          </Link>
+        </div>
+        {spots.isPending ? null : (spots.data ?? []).length === 0 ? (
+          <p className="rounded-card-sm bg-section p-4 text-sm text-ink-70">
+            Know a community fridge or food bank? Add it so neighbours can find it.
+          </p>
+        ) : (
+          (spots.data ?? []).map((s) => <SpotSuggestionRow key={s.id} spot={s} />)
+        )}
+      </section>
     </div>
+  );
+}
+
+type MySpot = { id: string; name: string; kind: SpotKind; status: "pending" | "approved" | "rejected"; area_label: string | null; created_at: string };
+
+function SpotSuggestionRow({ spot }: { spot: MySpot }) {
+  const label = spot.status === "approved" ? "On the map" : spot.status === "rejected" ? "Not added" : "Waiting for review";
+  const inner = (
+    <>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-ink">{spot.name}</span>
+        <span className="block text-xs text-ink-muted">
+          {SPOT_KIND_LABEL[spot.kind]}
+          {spot.area_label ? ` · ${spot.area_label}` : ""}
+        </span>
+      </span>
+      <Badge tone={spot.status === "approved" ? "fresh" : spot.status === "rejected" ? "gone" : "soon"}>{label}</Badge>
+    </>
+  );
+  const cls = "flex items-center gap-3 rounded-card-sm border border-hairline bg-white/70 p-3";
+  return spot.status === "approved" ? (
+    <Link href={`/s/${spot.id}`} className={cn(cls, "transition-colors hover:bg-white")}>
+      {inner}
+    </Link>
+  ) : (
+    <div className={cls}>{inner}</div>
   );
 }
 

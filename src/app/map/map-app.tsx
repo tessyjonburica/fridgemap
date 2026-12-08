@@ -233,6 +233,12 @@ export function MapApp() {
             {selected?.id === s.id ? <DetailsLink href={`/s/${s.id}`} label="See this spot" /> : null}
           </div>
         ))}
+        <p className="pt-2 text-center text-sm text-ink-70">
+          Know another spot?{" "}
+          <Link href="/suggest-spot" className="text-deep underline underline-offset-2">
+            Suggest it
+          </Link>
+        </p>
       </div>
     );
   } else {

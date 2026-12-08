@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./env";
 
-const PROTECTED = ["/share", "/me"];
+const PROTECTED = ["/share", "/me", "/admin", "/suggest-spot"];
 
 /** Refreshes the Supabase auth session cookie on every matched request. */
 export async function updateSession(request: NextRequest) {

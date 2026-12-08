@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { LogOut, UserRound, Utensils } from "lucide-react";
+import { LogOut, MapPinPlus, ShieldCheck, UserRound, Utensils } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils/cn";
 
-type State = { status: "loading" } | { status: "out" } | { status: "in"; email: string | null };
+type State = { status: "loading" } | { status: "out" } | { status: "in"; email: string | null; admin?: boolean };
 
 /** "Sign in" link, or the signed-in person's initial with a small menu. */
 export function AccountButton({ className, compact = false }: { className?: string; compact?: boolean }) {
@@ -23,6 +23,12 @@ export function AccountButton({ className, compact = false }: { className?: stri
       setPathname(window.location.pathname);
       const u = data.session?.user;
       setState(u ? { status: "in", email: u.email ?? null } : { status: "out" });
+      if (u) {
+        // Only admins get the Admin link; is_admin() answers for the signed-in person.
+        supabase.rpc("is_admin").then(({ data: admin }) => {
+          if (admin) setState((s) => (s.status === "in" ? { ...s, admin: true } : s));
+        });
+      }
     });
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       const u = session?.user;
@@ -104,6 +110,24 @@ export function AccountButton({ className, compact = false }: { className?: stri
             <Utensils className="size-4 text-ink-70" aria-hidden />
             My food
           </Link>
+          <Link
+            href="/suggest-spot"
+            role="menuitem"
+            className="flex w-full items-center gap-2.5 rounded-2xl px-3 py-2.5 text-left text-[15px] text-ink hover:bg-section"
+          >
+            <MapPinPlus className="size-4 text-ink-70" aria-hidden />
+            Suggest a spot
+          </Link>
+          {state.admin ? (
+            <Link
+              href="/admin"
+              role="menuitem"
+              className="flex w-full items-center gap-2.5 rounded-2xl px-3 py-2.5 text-left text-[15px] text-ink hover:bg-section"
+            >
+              <ShieldCheck className="size-4 text-ink-70" aria-hidden />
+              Admin
+            </Link>
+          ) : null}
           <form action="/auth/signout" method="post">
             <button
               type="submit"
