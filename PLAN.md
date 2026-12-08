@@ -247,7 +247,7 @@ About 2.5–3 weeks in total. Phases 0–6 give a usable version in about 10 day
   Checked at 412×915 (Pixel 7) and 1440×900 with Playwright against a local stand-in for Supabase (report,
   daily limit, blocked, admin tabs and actions, non-admin, suggest a spot), no console errors.
   To make someone an admin: `update public.profiles set role = 'admin' where id = '<user id>';` (they must sign in once first).
-- [ ] Phase 8: landing + legal. Branch `claude/project-thread-94cmly`. No database changes (uses `impact_stats()` from phase 1).
+- [x] Phase 8: landing + legal. Branch `claude/project-thread-94cmly` (PR 6, merged 2026-12-08). No database changes (uses `impact_stats()` from phase 1).
   Pages live in the `src/app/(marketing)` route group with a shared header (How it works, Food safety, About, account,
   "Find food") and dark footer (`src/components/marketing`).
   `/`: hero with a sticker post-card collage, a scrolling strip of where food comes from, How it works (finding and
