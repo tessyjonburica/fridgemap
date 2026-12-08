@@ -227,8 +227,8 @@ About 2.5–3 weeks in total. Phases 0–6 give a usable version in about 10 day
   including its Realtime socket: reserve, live drop on another screen, cancel, map pin count, extend,
   All gone, no console errors. Still to see with the real Supabase: Realtime on the preview deploy.
   Not done here: editing a post's title/tags/note from `/me` (only the window can be changed).
-- [ ] Phase 7: safety + admin. Branch `claude/project-thread-w0a7b4`. Built and checked; waiting for the
-  database migration to be applied on Supabase and for merge.
+- [ ] Phase 7: safety + admin. Branch `claude/project-thread-w0a7b4`. Built and checked. Migration applied on
+  Supabase 2026-12-08 (by Teslim in the SQL editor); waiting for merge.
   Database: `supabase/migrations/20261208000006_safety_admin.sql` adds `report_post` (one report per person,
   reporting twice is fine), a "read own" policy on `reports`, `my_account_status` (blocked, admin, posts in the
   last 24 h and when the next one is allowed), `suggest_spot` (3 a day, starts `pending`) and admin functions
