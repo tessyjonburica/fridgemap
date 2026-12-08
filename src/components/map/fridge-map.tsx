@@ -133,14 +133,17 @@ export const FridgeMap = forwardRef<FridgeMapHandle, Props>(function FridgeMap(
             anchor="bottom"
             style={{ zIndex: selectedId === p.id ? 20 : 1 }}
           >
-            <PostPin
-              tag={p.tags[0] ?? "other"}
-              tone={tone}
-              selected={selectedId === p.id}
-              count={p.portions_left}
-              label={`${p.title}, ${p.portions_left} portions left`}
-              onClick={() => onSelect(p.id, "post")}
-            />
+            {/* New pins pop in (the wrapper animates so the pin's own hover/selected scale is untouched). */}
+            <span className="block animate-pop-in" style={{ transformOrigin: "50% 100%" }}>
+              <PostPin
+                tag={p.tags[0] ?? "other"}
+                tone={tone}
+                selected={selectedId === p.id}
+                count={p.portions_left}
+                label={`${p.title}, ${p.portions_left} ${p.portions_left === 1 ? "portion" : "portions"} left`}
+                onClick={() => onSelect(p.id, "post")}
+              />
+            </span>
           </Marker>
         );
       })}
