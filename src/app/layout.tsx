@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Questrial } from "next/font/google";
 import "./globals.css";
+import { Providers } from "./providers";
 
 const questrial = Questrial({
   variable: "--font-questrial",
@@ -28,7 +29,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${questrial.variable} h-full`}>
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }

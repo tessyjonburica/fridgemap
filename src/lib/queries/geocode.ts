@@ -1,0 +1,58 @@
+import type { LatLng } from "@/lib/geo";
+
+export type Place = { id: string; name: string; detail: string; center: LatLng };
+
+type PhotonFeature = {
+  geometry: { coordinates: [number, number] };
+  properties: {
+    osm_id?: number;
+    osm_type?: string;
+    name?: string;
+    street?: string;
+    housenumber?: string;
+    district?: string;
+    locality?: string;
+    city?: string;
+    state?: string;
+    country?: string;
+  };
+};
+
+/**
+ * Address / area search via Photon (OpenStreetMap, free, no key).
+ * Results are biased towards `near` so local places come first.
+ */
+export async function searchPlaces(query: string, near: LatLng, signal?: AbortSignal): Promise<Place[]> {
+  const q = query.trim();
+  if (q.length < 2) return [];
+  const url = new URL("https://photon.komoot.io/api/");
+  url.searchParams.set("q", q);
+  url.searchParams.set("limit", "6");
+  url.searchParams.set("lang", "en");
+  url.searchParams.set("lat", String(near.lat));
+  url.searchParams.set("lon", String(near.lng));
+
+  const res = await fetch(url, { signal });
+  if (!res.ok) throw new Error("Search is unavailable right now");
+  const json = (await res.json()) as { features: PhotonFeature[] };
+
+  const seen = new Set<string>();
+  return json.features
+    .map((f, i): Place => {
+      const p = f.properties;
+      const name = p.name ?? [p.housenumber, p.street].filter(Boolean).join(" ") ?? "Unnamed place";
+      const detail = [p.district ?? p.locality, p.city, p.state, p.country].filter(Boolean).join(", ");
+      return {
+        id: `${p.osm_type ?? "x"}${p.osm_id ?? i}`,
+        name: name || detail,
+        detail,
+        center: { lng: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] },
+      };
+    })
+    .filter((p) => {
+      const key = `${p.name}|${p.detail}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+}
