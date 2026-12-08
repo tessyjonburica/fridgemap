@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { FridgeSticker } from "@/components/stickers/stickers";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AccountButton } from "@/components/auth/account-button";
 
 /** Page frame for post and spot pages: slim header, centred column. */
 export function DetailShell({ children }: { children: ReactNode }) {
@@ -17,14 +18,17 @@ export function DetailShell({ children }: { children: ReactNode }) {
             <ArrowLeft className="size-5" aria-hidden />
             Food nearby
           </Link>
-          <Link href="/" className="flex items-center gap-2 text-lg" aria-label="FridgeMap home">
-            <span className="grid size-9 place-items-center rounded-full bg-mint">
-              <FridgeSticker className="size-6" />
-            </span>
-            <span className="hidden sm:inline">
-              <span className="text-deep">Fridge</span>Map
-            </span>
-          </Link>
+          <div className="flex items-center gap-2">
+            <AccountButton />
+            <Link href="/" className="flex items-center gap-2 text-lg" aria-label="FridgeMap home">
+              <span className="grid size-9 place-items-center rounded-full bg-mint">
+                <FridgeSticker className="size-6" />
+              </span>
+              <span className="hidden sm:inline">
+                <span className="text-deep">Fridge</span>Map
+              </span>
+            </Link>
+          </div>
         </div>
       </header>
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 pb-16 pt-5">{children}</main>

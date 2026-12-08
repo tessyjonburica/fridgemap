@@ -189,7 +189,27 @@ About 2.5–3 weeks in total. Phases 0–6 give a usable version in about 10 day
   selected card gets a "See details" button. Checked at 390×844 and 1440×900 against a local mock of the
   Supabase API. "I'm coming" is shown disabled until phase 6.
   Set `NEXT_PUBLIC_SITE_URL` on Vercel once there's a custom domain (falls back to the Vercel URL).
-- [ ] Phase 5: auth + share flow.
+- [x] Phase 5: auth + share flow. Branch `claude/project-thread-l9e7ia`.
+  `/signin`: email magic link (no password), "check your email" screen with a 60s resend, friendly errors.
+  `/auth/callback` accepts both `?code=` (PKCE, the default email template) and `?token_hash=&type=`;
+  `/auth/signout` is POST only. The proxy sends signed-out visitors from `/share` to `/signin?next=/share`.
+  Account button (initial + sign out) in the map and page headers.
+  `/share`: 3 steps. Food (tag stickers, name filled in from the tags, portions stepper, optional photo
+  and note), Time (30 min to 8 h, shows the end time, cooked-food warning past 4 h, food-safety tick),
+  Place (map with a fixed centre pin, address search, "use my location", exact vs "only people who
+  reserve" with a ~300 m circle, area name filled in from Photon reverse lookup, private address and
+  pickup instructions). One Zod schema (`src/lib/validation/post.ts`) checks the form and the
+  `createPost` server action, which calls `create_post()`; the end time uses the server clock. Photos are
+  shrunk in the browser to 1200px WebP (JPEG fallback, under 2 MB, EXIF dropped) and uploaded to
+  `post-photos/<user id>/`. Typed details survive a reload (local draft, 24 h). After posting, the post
+  page shows a "Your food is live" banner with share buttons.
+  Checked at 412×915 (Pixel 7) and 1440×900 with Playwright against a local stand-in for Supabase,
+  Photon and the map tiles (sign-in → link → 3 steps → photo upload → post page, no console errors).
+  **Needs doing in Supabase once:** Authentication → URL Configuration: Site URL
+  `https://fridgemap-green.vercel.app`, and Redirect URLs `https://fridgemap-green.vercel.app/auth/callback`,
+  `https://*-tessyjonburicas-projects.vercel.app/**` (previews) and
+  `http://localhost:3000/auth/callback`. Without this the email link goes to the wrong place.
+- [ ] Phase 6: reservations + live updates.
 
 Notes for whoever continues:
 - Supabase project `fridgemap` (ref `hsteghffpjwjqjlfqmcq`, Teslim org). Keys go in `.env.local` (see `.env.example`); they're not in the repo.

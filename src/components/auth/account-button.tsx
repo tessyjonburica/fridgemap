@@ -1,0 +1,99 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { LogOut } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { cn } from "@/lib/utils/cn";
+
+type State = { status: "loading" } | { status: "out" } | { status: "in"; email: string | null };
+
+/** "Sign in" link, or the signed-in person's initial with a small menu. */
+export function AccountButton({ className }: { className?: string }) {
+  const [pathname, setPathname] = useState<string | null>(null);
+  const [state, setState] = useState<State>({ status: "loading" });
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const supabase = createClient();
+    // getSession reads the cookie locally; the proxy has already validated it.
+    supabase.auth.getSession().then(({ data }) => {
+      // Read here rather than with usePathname so the header can prerender.
+      setPathname(window.location.pathname);
+      const u = data.session?.user;
+      setState(u ? { status: "in", email: u.email ?? null } : { status: "out" });
+    });
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      const u = session?.user;
+      setState(u ? { status: "in", email: u.email ?? null } : { status: "out" });
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !wrapRef.current?.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [open]);
+
+  if (state.status === "loading") return <span className={cn("block size-11", className)} aria-hidden />;
+
+  if (state.status === "out") {
+    const next = pathname && pathname !== "/" && pathname !== "/signin" ? `?next=${encodeURIComponent(pathname)}` : "";
+    return (
+      <Link
+        href={`/signin${next}`}
+        className={cn(
+          "inline-flex h-11 items-center rounded-full px-4 text-[15px] text-ink-70 transition-colors hover:bg-black/5 hover:text-ink",
+          className,
+        )}
+      >
+        Sign in
+      </Link>
+    );
+  }
+
+  const initial = (state.email?.[0] ?? "?").toUpperCase();
+  return (
+    <div ref={wrapRef} className={cn("relative", className)}>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        aria-label="Your account"
+        className="grid size-11 place-items-center rounded-full border-2 border-white bg-accent text-lg text-ink shadow-soft-sm transition-transform hover:scale-105"
+      >
+        {initial}
+      </button>
+      {open ? (
+        <div
+          role="menu"
+          className="absolute right-0 top-[calc(100%+8px)] z-50 w-64 animate-pop-in rounded-3xl border border-hairline bg-white p-2 shadow-soft-lg"
+        >
+          <p className="truncate px-3 py-2 text-xs text-ink-muted">Signed in as {state.email ?? "you"}</p>
+          <form action="/auth/signout" method="post">
+            <button
+              type="submit"
+              role="menuitem"
+              className="flex w-full items-center gap-2.5 rounded-2xl px-3 py-2.5 text-left text-[15px] text-ink hover:bg-section"
+            >
+              <LogOut className="size-4 text-ink-70" aria-hidden />
+              Sign out
+            </button>
+          </form>
+        </div>
+      ) : null}
+    </div>
+  );
+}
