@@ -163,9 +163,9 @@ About 2.5–3 weeks in total. Phases 0–6 give a usable version in about 10 day
 
 ## Open decisions
 
-- [ ] Name (keep "FridgeMap" for now?)
-- [ ] Launch city (default map view + seed spots)
-- [ ] Supabase: create a new project on the connected account, or the user provides one
+- [x] Name: FridgeMap
+- [x] Launch city: Lagos by default; works anywhere. Demo data only until launch.
+- [x] Supabase: project `fridgemap` (Teslim org, eu-west-1)
 - [x] Project location: `C:\Users\USER\Desktop\fridgemap`
-- [ ] Sign-in: email magic link + Google (phone/SMS later)
-- [ ] GitHub repo from day one?
+- [x] Sign-in: email magic link only for now
+- [x] GitHub: private repo, deployed on Vercel
