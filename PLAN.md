@@ -181,11 +181,19 @@ About 2.5–3 weeks in total. Phases 0–6 give a usable version in about 10 day
   space beside the panel / above the sheet, a spot with a "just stocked" post no longer shows two pins,
   lists sort by the distance shown on the cards, tapping a pin on a phone scrolls its card into view.
   Still to see on a real phone: the recoloured OpenFreeMap streets and live Photon search.
-- [ ] Phase 4: post and spot pages (`/p/[id]`, `/s/[id]`).
+- [x] Phase 4: post and spot pages. Branch `claude/project-thread-b9jap2` (PR into `main` after phase 3).
+  `/p/[id]`: sticker or photo hero, live countdown and portions (refreshes every 30s), pickup window,
+  directions (Google Maps), approximate-area note, giver's note, link to its spot, WhatsApp / X / copy
+  sharing, food-safety line. `/s/[id]`: details, hours, directions, "food here now" and earlier updates.
+  Both have link preview images (`opengraph-image.tsx`) and a friendly not-found page. On `/map` the
+  selected card gets a "See details" button. Checked at 390×844 and 1440×900 against a local mock of the
+  Supabase API. "I'm coming" is shown disabled until phase 6.
+  Set `NEXT_PUBLIC_SITE_URL` on Vercel once there's a custom domain (falls back to the Vercel URL).
+- [ ] Phase 5: auth + share flow.
 
 Notes for whoever continues:
 - Supabase project `fridgemap` (ref `hsteghffpjwjqjlfqmcq`, Teslim org). Keys go in `.env.local` (see `.env.example`); they're not in the repo.
 - Next.js 16: `middleware.ts` is now `src/proxy.ts`; read `node_modules/next/dist/docs/` before using unfamiliar APIs (see AGENTS.md).
 - Cloud sessions: use the "fridgemap" cloud environment (allows Supabase, OpenFreeMap, Photon, Google Fonts and holds the public Supabase keys). The Default one blocks those hosts.
-- MapLibre's worker URL is set in `src/components/map/fridge-map.tsx`; keep it if you upgrade maplibre-gl.
+- MapLibre's worker URL is set in `src/lib/map/worker.ts`; keep it if you upgrade maplibre-gl.
 - Don't read `Date.now()` during render in components that are prerendered; use `useNow()` (returns null on the server).

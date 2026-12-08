@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Questrial } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
+import { siteUrl } from "@/lib/share";
 
 const questrial = Questrial({
   variable: "--font-questrial",
@@ -11,6 +12,7 @@ const questrial = Questrial({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
   title: {
     default: "FridgeMap: free food, right around the corner",
     template: "%s · FridgeMap",

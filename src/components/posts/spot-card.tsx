@@ -4,17 +4,11 @@ import { Clock, MapPin } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import { formatDistance, timeAgo } from "@/lib/format";
 import { useNow } from "@/hooks/use-now";
+import { SPOT_KIND_LABEL } from "@/lib/spots";
 import type { NearbySpot } from "@/lib/queries/nearby";
 import { FridgeSticker } from "@/components/stickers/stickers";
 import { Badge } from "@/components/ui/badge";
 
-const KIND_LABEL: Record<NearbySpot["kind"], string> = {
-  fridge: "Community fridge",
-  food_bank: "Food bank",
-  church: "Church pantry",
-  restaurant: "Restaurant surplus",
-  other: "Food spot",
-};
 
 export function SpotCard({
   spot,
@@ -40,7 +34,7 @@ export function SpotCard({
       </div>
       <div className="min-w-0 flex-1">
         <div className="mb-1 flex flex-wrap gap-1.5">
-          <Badge>{KIND_LABEL[spot.kind]}</Badge>
+          <Badge>{SPOT_KIND_LABEL[spot.kind]}</Badge>
           {spot.is_demo ? <Badge tone="demo">Demo</Badge> : null}
         </div>
         <h3 className="line-clamp-2 text-[17px] leading-snug text-ink">{spot.name}</h3>
