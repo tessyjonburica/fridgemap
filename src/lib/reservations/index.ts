@@ -24,6 +24,8 @@ export function reservationErrorMessage(code: string | undefined): string {
       return "This is your own post.";
     case "invalid_portions":
       return `You can reserve 1 to ${MAX_PORTIONS_PER_RESERVATION} portions.`;
+    case "demo_post":
+      return "This is an example post. There's no real food here, so it can't be reserved.";
     case "not_found":
       return "We couldn't find that any more. It may have been removed.";
     default:

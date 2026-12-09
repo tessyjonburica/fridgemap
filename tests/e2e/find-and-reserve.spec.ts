@@ -83,4 +83,16 @@ test.describe("Finder: find food and reserve it", () => {
     await expect(page.getByRole("heading", { name: "1 portion saved for you" })).toBeVisible();
     expect(consoleErrors).toEqual([]);
   });
+
+  test("an example post can't be reserved or navigated to", async ({ page, consoleErrors }) => {
+    const EXAMPLE = "9a000000-0000-4000-8000-0000000000de";
+    await signIn(page, "finder@example.com", `/p/${EXAMPLE}`);
+    await expect(page.getByRole("heading", { level: 1, name: "Rice and stew from a naming ceremony" })).toBeVisible();
+    await expect(page.getByText("Example", { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "This is an example post" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "I'm coming" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /Directions/ })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Find real food nearby" })).toBeVisible();
+    expect(consoleErrors).toEqual([]);
+  });
 });

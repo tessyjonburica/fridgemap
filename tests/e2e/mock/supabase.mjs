@@ -84,6 +84,28 @@ function fixtures() {
       is_demo: false,
       created_at: iso(-10 * 60_000),
     },
+    {
+      // An example post, far from the test area so it never shows in the nearby list.
+      id: "9a000000-0000-4000-8000-0000000000de",
+      author_id: null,
+      kind: "drop",
+      spot_id: null,
+      title: "Rice and stew from a naming ceremony",
+      tags: ["rice"],
+      note: null,
+      photo_path: null,
+      portions_total: 10,
+      portions_left: 10,
+      lat: CENTER.lat + 1,
+      lng: CENTER.lng + 1,
+      area_label: "Ikeja",
+      location_mode: "exact",
+      starts_at: iso(-10 * 60_000),
+      ends_at: iso(2 * 3600_000),
+      status: "active",
+      is_demo: true,
+      created_at: iso(-10 * 60_000),
+    },
   ];
   const postPrivate = {
     "9a000000-0000-4000-8000-000000000001": {
@@ -378,6 +400,7 @@ function rpc(req, res, fn, args) {
       const post = db.posts.find((p) => p.id === args.p_post_id);
       const n = args.p_portions ?? 1;
       if (!post) return pgError(res, "not_found");
+      if (post.is_demo) return pgError(res, "demo_post");
       if (!isLive(post)) return pgError(res, "post_not_active");
       if (post.author_id === user.id) return pgError(res, "own_post");
       if (n < 1 || n > 4) return pgError(res, "invalid_portions");

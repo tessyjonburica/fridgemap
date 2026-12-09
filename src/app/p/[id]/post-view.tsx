@@ -165,7 +165,7 @@ export function PostView({
           {allGone ? <Badge tone="gone">All gone</Badge> : null}
           {ended && !allGone ? <Badge tone="gone">Ended</Badge> : null}
           {post.kind === "spot_update" ? <Badge>Spot update</Badge> : null}
-          {post.is_demo ? <Badge tone="demo">Demo</Badge> : null}
+          {post.is_demo ? <Badge tone="demo">Example</Badge> : null}
         </div>
       </div>
 
@@ -202,24 +202,34 @@ export function PostView({
         {now !== null ? <p className="mt-3 text-xs text-ink-muted">Posted {timeAgo(post.created_at, now)}</p> : null}
       </section>
 
-      {/* Actions: reserve / your reservation / giver controls */}
-      <ReservePanel
-        viewer={viewer}
-        postId={post.id}
-        authorId={post.author_id}
-        lat={post.lat}
-        lng={post.lng}
-        approximate={approximate}
-        portionsLeft={post.portions_left}
-        portionsTotal={post.portions_total}
-        open={open}
-        live={inWindow}
-        allGone={allGone}
-        onLocalChange={patch}
-      />
-      {!open ? (
-        <ButtonLink href="/map" size="lg" variant={inWindow ? "ghost" : "primary"} arrow className="w-full">
-          Find other food nearby
+      {/* Actions: reserve / your reservation / giver controls. Example posts get none. */}
+      {post.is_demo ? (
+        <ExampleNotice />
+      ) : (
+        <ReservePanel
+          viewer={viewer}
+          postId={post.id}
+          authorId={post.author_id}
+          lat={post.lat}
+          lng={post.lng}
+          approximate={approximate}
+          portionsLeft={post.portions_left}
+          portionsTotal={post.portions_total}
+          open={open}
+          live={inWindow}
+          allGone={allGone}
+          onLocalChange={patch}
+        />
+      )}
+      {!open || post.is_demo ? (
+        <ButtonLink
+          href="/map"
+          size="lg"
+          variant={inWindow && !post.is_demo ? "ghost" : "primary"}
+          arrow
+          className="w-full"
+        >
+          {post.is_demo ? "Find real food nearby" : "Find other food nearby"}
         </ButtonLink>
       ) : null}
 
@@ -271,10 +281,12 @@ export function PostView({
         </Link>
       ) : null}
 
-      <section aria-label="Share">
-        <h2 className="mb-2 text-sm text-ink-70">Know someone who could use this?</h2>
-        <ShareButtons text={shareText} url={url} />
-      </section>
+      {!post.is_demo ? (
+        <section aria-label="Share">
+          <h2 className="mb-2 text-sm text-ink-70">Know someone who could use this?</h2>
+          <ShareButtons text={shareText} url={url} />
+        </section>
+      ) : null}
 
       <p className="flex gap-2 rounded-card-sm bg-section p-4 text-xs leading-relaxed text-ink-70">
         <ShieldCheck className="size-4 shrink-0 text-deep" aria-hidden />
@@ -283,5 +295,18 @@ export function PostView({
 
       {!post.is_demo ? <ReportButton postId={post.id} authorId={post.author_id} /> : null}
     </article>
+  );
+}
+
+/** Shown on example (demo) posts in place of "I'm coming" and directions. */
+function ExampleNotice() {
+  return (
+    <section className="rounded-card-sm border-2 border-[#1E4E8C]/20 bg-sky p-5" aria-label="Example post">
+      <h2 className="text-lg text-ink">This is an example post</h2>
+      <p className="mt-1 leading-relaxed text-ink-70">
+        It shows how FridgeMap works. There&apos;s no food at this place, so it can&apos;t be reserved and there are no
+        directions.
+      </p>
+    </section>
   );
 }

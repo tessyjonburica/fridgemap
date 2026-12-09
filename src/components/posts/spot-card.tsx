@@ -35,7 +35,7 @@ export function SpotCard({
       <div className="min-w-0 flex-1">
         <div className="mb-1 flex flex-wrap gap-1.5">
           <Badge>{SPOT_KIND_LABEL[spot.kind]}</Badge>
-          {spot.is_demo ? <Badge tone="demo">Demo</Badge> : null}
+          {spot.is_demo ? <Badge tone="demo">Example</Badge> : null}
         </div>
         <h2 className="line-clamp-2 text-[17px] leading-snug text-ink">{spot.name}</h2>
         <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-70">

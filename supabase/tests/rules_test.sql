@@ -229,6 +229,29 @@ begin
   select shares_count into v_count from public.profiles where id = giver;
   if v_count = 5 then passed := passed + 1; else failures := failures || ('shares_count ' || v_count); end if;
 
+  -- ---------- Demo posts ----------
+  perform set_config('role', 'postgres', true);
+  select active_now into v_count from public.impact_stats();
+  insert into public.posts (title, tags, portions_total, portions_left, public_location, ends_at, is_demo)
+  values ('Demo test rice', array['rice'], 5, 5,
+          extensions.st_setsrid(extensions.st_makepoint(3.37, 6.5), 4326)::extensions.geography,
+          now() + interval '2 hours', true)
+  returning * into v_post;
+
+  -- 28. Demo posts don't count as live food on the home page
+  if (select active_now from public.impact_stats()) = v_count then passed := passed + 1;
+  else failures := failures || 'demo counted in active_now'; end if;
+
+  -- 29. Nobody can reserve a demo post
+  perform set_config('role', 'authenticated', true);
+  perform set_config('request.jwt.claims', json_build_object('sub', finder2, 'role', 'authenticated')::text, true);
+  begin
+    perform public.reserve_portions(v_post.id, 1);
+    failures := failures || 'demo reservation allowed';
+  exception when others then
+    if sqlerrm = 'demo_post' then passed := passed + 1; else failures := failures || ('demo: ' || sqlerrm); end if;
+  end;
+
   if cardinality(failures) = 0 then
     raise exception 'ALL PASSED (%)', passed;
   else
