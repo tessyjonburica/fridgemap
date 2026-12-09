@@ -1,8 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 // The tests run against a production build that talks to a local stand-in for
-// Supabase (tests/e2e/mock/supabase.mjs). Map tiles and address search are
-// stubbed per test (tests/e2e/fixtures.ts), so nothing leaves the machine.
+// Supabase (tests/e2e/mock/supabase.mjs). Map tiles are stubbed per test
+// (tests/e2e/fixtures.ts) and address search hits the mock's /__photon, so nothing leaves the machine.
 const MOCK_PORT = 54321;
 const APP_PORT = 3100;
 
@@ -43,6 +43,8 @@ export default defineConfig({
         NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_e2e",
         NEXT_PUBLIC_SITE_URL: `http://localhost:${APP_PORT}`,
         NEXT_PUBLIC_MAP_STYLE_URL: `http://localhost:${MOCK_PORT}/__map-style.json`,
+        // Address search is proxied by /api/geocode; point it at the mock's Photon stand-in.
+        PHOTON_URL: `http://localhost:${MOCK_PORT}/__photon`,
       },
       reuseExistingServer: !process.env.CI,
     },

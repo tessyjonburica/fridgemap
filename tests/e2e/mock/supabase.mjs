@@ -536,6 +536,22 @@ const server = createServer(async (req, res) => {
       // Plain cream map style for offline runs (NEXT_PUBLIC_MAP_STYLE_URL).
       return send(res, 200, { version: 8, sources: {}, layers: [{ id: "background", type: "background", paint: { "background-color": "#FFFDF2" } }] });
     }
+    // Photon stand-in for /api/geocode (PHOTON_URL).
+    if (path === "/__photon/api/") {
+      return send(res, 200, {
+        features: [
+          {
+            geometry: { coordinates: [3.3792, 6.5244] },
+            properties: { osm_id: 1, osm_type: "N", name: "Yaba Market", district: "Yaba", city: "Lagos", country: "Nigeria" },
+          },
+        ],
+      });
+    }
+    if (path === "/__photon/reverse") {
+      return send(res, 200, {
+        features: [{ geometry: { coordinates: [3.3792, 6.5244] }, properties: { district: "Yaba", street: "Herbert Macaulay Way", housenumber: "12" } }],
+      });
+    }
     if (path === "/__state") {
       return send(res, 200, { posts: db.posts, reservations: db.reservations, uploads: [...db.uploads.keys()] });
     }
