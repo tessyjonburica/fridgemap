@@ -30,7 +30,7 @@ export function SpotView({ spot, updates, url }: { spot: SpotDetail; updates: Po
         <div className="absolute left-4 top-4 flex flex-wrap gap-1.5">
           <Badge>{SPOT_KIND_LABEL[spot.kind]}</Badge>
           {live.length > 0 ? <Badge tone="fresh" live>Food here now</Badge> : null}
-          {spot.is_demo ? <Badge tone="demo">Demo</Badge> : null}
+          {spot.is_demo ? <Badge tone="demo">Example</Badge> : null}
         </div>
       </div>
 
@@ -58,15 +58,24 @@ export function SpotView({ spot, updates, url }: { spot: SpotDetail; updates: Po
         </p>
       </section>
 
-      <a
-        href={directionsUrl(spot.lat, spot.lng)}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={buttonStyles({ size: "lg", className: "w-full" })}
-      >
-        <Navigation className="size-5" aria-hidden />
-        Directions
-      </a>
+      {spot.is_demo ? (
+        <section className="rounded-card-sm border-2 border-[#1E4E8C]/20 bg-sky p-5" aria-label="Example spot">
+          <h2 className="text-lg text-ink">This is an example spot</h2>
+          <p className="mt-1 leading-relaxed text-ink-70">
+            It shows how FridgeMap works. It isn&apos;t a real place, so there are no directions.
+          </p>
+        </section>
+      ) : (
+        <a
+          href={directionsUrl(spot.lat, spot.lng)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={buttonStyles({ size: "lg", className: "w-full" })}
+        >
+          <Navigation className="size-5" aria-hidden />
+          Directions
+        </a>
+      )}
 
       <div className="relative h-48 overflow-hidden rounded-card-sm border-2 border-hairline">
         <LazyMiniMap lat={spot.lat} lng={spot.lng}>
@@ -116,10 +125,12 @@ export function SpotView({ spot, updates, url }: { spot: SpotDetail; updates: Po
         </section>
       ) : null}
 
-      <section aria-label="Share">
-        <h2 className="mb-2 text-sm text-ink-70">Share this spot</h2>
-        <ShareButtons text={`${spot.name} on FridgeMap`} url={url} />
-      </section>
+      {!spot.is_demo ? (
+        <section aria-label="Share">
+          <h2 className="mb-2 text-sm text-ink-70">Share this spot</h2>
+          <ShareButtons text={`${spot.name} on FridgeMap`} url={url} />
+        </section>
+      ) : null}
 
       <ButtonLink href="/map" variant="ghost" arrow className="w-full">
         See all food nearby

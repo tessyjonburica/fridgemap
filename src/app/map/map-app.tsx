@@ -322,8 +322,9 @@ export function MapApp() {
       <Sheet header={header} snap={snap} onSnapChange={setSnap}>
         <div ref={listRef}>
           {hasDemo ? (
-            <p className="mb-3 rounded-2xl bg-sky px-4 py-2.5 text-xs leading-relaxed text-[#1E4E8C]">
-              You&apos;re looking at <strong className="font-normal underline decoration-dotted">demo posts</strong> while FridgeMap is being built.
+            <p className="mb-3 rounded-2xl bg-sky px-4 py-3 text-sm leading-relaxed text-[#1E4E8C]">
+              Posts marked &ldquo;Example&rdquo; show how FridgeMap works. There&apos;s no food at them, so they can&apos;t be
+              reserved.
             </p>
           ) : null}
           {list}

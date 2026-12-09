@@ -64,7 +64,7 @@ export function PostCard({
           {fresh === "fresh" ? <Badge tone="fresh" live>Just posted</Badge> : null}
           {fresh === "soon" ? <Badge tone="soon">Ending soon</Badge> : null}
           {post.kind === "spot_update" ? <Badge>Spot</Badge> : null}
-          {post.is_demo ? <Badge tone="demo">Demo</Badge> : null}
+          {post.is_demo ? <Badge tone="demo">Example</Badge> : null}
         </div>
         <h2 className="line-clamp-2 text-[17px] leading-snug text-ink">{post.title}</h2>
         <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-70">
