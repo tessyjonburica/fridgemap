@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import Link from "next/link";
 import { TextPage, type TextSection } from "@/components/marketing/text-page";
 import { CookedMealSticker } from "@/components/stickers/stickers";
 import { ButtonLink } from "@/components/ui/button";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Food safety",
-  description: "Simple tips for sharing and collecting food safely on FridgeMap.",
-};
+  description:
+    "Simple tips for sharing and collecting free food safely: what you can share, how long cooked food can sit out in the heat, and what to check before you eat.",
+  path: "/safety",
+});
 
 const sections: TextSection[] = [
   {

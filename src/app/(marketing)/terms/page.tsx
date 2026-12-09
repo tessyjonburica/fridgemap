@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import Link from "next/link";
 import { ContactLink } from "@/components/marketing/contact-link";
 import { TextPage, type TextSection } from "@/components/marketing/text-page";
 import { OtherFoodSticker } from "@/components/stickers/stickers";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Terms of use",
-  description: "The rules for using FridgeMap, in plain words.",
-};
+  description:
+    "The rules for using FridgeMap, in plain words.",
+  path: "/terms",
+});
 
 const UPDATED = "8 December 2026";
 
