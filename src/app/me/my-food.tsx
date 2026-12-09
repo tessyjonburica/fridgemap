@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ProfileAvatar } from "@/components/avatars/profile-characters";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarPlus, MapPinPlus, Navigation, PartyPopper, Plus } from "lucide-react";
@@ -126,9 +127,12 @@ export function MyFood({ userId }: { userId: string }) {
   return (
     <div className="space-y-8">
       <div className="flex items-end justify-between gap-3">
-        <div>
+        <div className="flex items-center gap-3">
+          <ProfileAvatar userId={userId} size="lg" className="max-sm:size-14" />
+          <div>
           <h1 className="text-3xl leading-tight text-ink">My food</h1>
           <p className="mt-1 text-sm text-ink-70">What you&apos;re picking up and what you&apos;ve shared.</p>
+          </div>
         </div>
         <ButtonLink href="/share" size="sm" icon={<Plus className="size-4" />}>
           Share food

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Ban, Check, EyeOff, Flag, MapPin, RotateCcw, Search, ThumbsUp, UserRound, X } from "lucide-react";
+import { ProfileAvatar } from "@/components/avatars/profile-characters";
 import { cn } from "@/lib/utils/cn";
 import { PASTEL_BG, pastelForTags } from "@/lib/food";
 import { timeAgo } from "@/lib/format";
@@ -624,15 +625,7 @@ function PersonRow({ user, isMe }: { user: UserRow; isMe: boolean }) {
   return (
     <li className="flex flex-col gap-3 rounded-card-sm border-2 border-hairline bg-white p-4">
       <div className="flex items-start gap-3">
-        <span
-          className={cn(
-            "grid size-11 shrink-0 place-items-center rounded-full text-lg",
-            user.is_blocked ? "bg-section text-ink-muted" : "bg-accent text-ink",
-          )}
-          aria-hidden
-        >
-          {(user.display_name[0] ?? "?").toUpperCase()}
-        </span>
+        <ProfileAvatar userId={user.id} muted={user.is_blocked} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-ink">
             {user.display_name}
