@@ -261,7 +261,7 @@ About 2.5–3 weeks in total. Phases 0–6 give a usable version in about 10 day
   account card links to it with a subject line, and the blocked error messages name it. `/about#contact` has it too.
   Checked at 390×844 and 1440×900 with Playwright (no console errors, no sideways scrolling).
 
-- [ ] Phase 9: polish + launch. Branch `claude/project-thread-tpzpmr`. No database changes.
+- [x] Phase 9: polish + launch. Branch `claude/project-thread-tpzpmr` (PR 7, merged 2026-12-09). No database changes.
   Accessibility: axe (WCAG 2.1 AA) found 9 kinds of problem across 13 pages; now 0 on phone and desktop. Muted text
   `#8FA3A1` → `#566B69` (4.5:1 on white and every pastel), focus ring deep green (leaf green on dark bands, class
   `on-dark`), "Skip to content" link, `<main>` / `<header>` landmarks on `/map`, card titles `h2` under the page `h1`,
