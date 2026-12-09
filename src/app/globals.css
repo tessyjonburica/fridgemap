@@ -150,3 +150,31 @@
   & strong { color: var(--color-ink); font-weight: 400; }
   & a { color: var(--color-deep); text-decoration: underline; text-underline-offset: 4px; }
 }
+
+/* Profile characters (src/components/avatars/profile-characters.tsx).
+   Transforms and opacity only, so they stay cheap on low-end phones. */
+.pc-avatar svg * { transform-box: fill-box; }
+.pc-eyes { transform-origin: center; animation: pc-blink 5s infinite var(--pc-delay, 0s); }
+.pc-body {
+  transform-box: view-box !important;
+  transform-origin: 32px 58px;
+  animation: var(--pc-move) 3.2s ease-in-out infinite var(--pc-delay, 0s);
+}
+.pc-bob { --pc-move: pc-bob; }
+.pc-wiggle { --pc-move: pc-wiggle; }
+.pc-squash { --pc-move: pc-squash; }
+.pc-sway { transform-origin: 0% 100%; animation: pc-sway 2.8s ease-in-out infinite; }
+.pc-steam { animation: pc-steam 2.4s ease-in-out infinite; }
+/* Small circles only blink; the rest runs on hover of the avatar or a .group parent. */
+.pc-small :is(.pc-body, .pc-sway, .pc-steam) { animation-play-state: paused; }
+.pc-small:hover :is(.pc-body, .pc-sway, .pc-steam),
+.group:hover .pc-small :is(.pc-body, .pc-sway, .pc-steam) { animation-play-state: running; }
+@keyframes pc-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+@keyframes pc-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+@keyframes pc-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
+@keyframes pc-squash { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.05, 0.95); } }
+@keyframes pc-sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+@keyframes pc-steam { 0% { transform: translateY(2px); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(-4px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .pc-avatar *, .pc-avatar *::before { animation: none !important; }
+}

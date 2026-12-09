@@ -5,10 +5,11 @@ import { useEffect, useRef, useState } from "react";
 import { LogOut, MapPinPlus, ShieldCheck, UserRound, Utensils } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils/cn";
+import { ProfileAvatar, characterFor } from "@/components/avatars/profile-characters";
 
-type State = { status: "loading" } | { status: "out" } | { status: "in"; email: string | null; admin?: boolean };
+type State = { status: "loading" } | { status: "out" } | { status: "in"; id: string; email: string | null; admin?: boolean };
 
-/** "Sign in" link, or the signed-in person's initial with a small menu. */
+/** "Sign in" link, or the signed-in person's profile character with a small menu. */
 export function AccountButton({ className, compact = false }: { className?: string; compact?: boolean }) {
   const [pathname, setPathname] = useState<string | null>(null);
   const [state, setState] = useState<State>({ status: "loading" });
@@ -22,7 +23,7 @@ export function AccountButton({ className, compact = false }: { className?: stri
       // Read here rather than with usePathname so the header can prerender.
       setPathname(window.location.pathname);
       const u = data.session?.user;
-      setState(u ? { status: "in", email: u.email ?? null } : { status: "out" });
+      setState(u ? { status: "in", id: u.id, email: u.email ?? null } : { status: "out" });
       if (u) {
         // Only admins get the Admin link; is_admin() answers for the signed-in person.
         supabase.rpc("is_admin").then(({ data: admin }) => {
@@ -32,7 +33,7 @@ export function AccountButton({ className, compact = false }: { className?: stri
     });
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       const u = session?.user;
-      setState(u ? { status: "in", email: u.email ?? null } : { status: "out" });
+      setState(u ? { status: "in", id: u.id, email: u.email ?? null } : { status: "out" });
     });
     return () => data.subscription.unsubscribe();
   }, []);
@@ -83,7 +84,7 @@ export function AccountButton({ className, compact = false }: { className?: stri
     );
   }
 
-  const initial = (state.email?.[0] ?? "?").toUpperCase();
+  const character = characterFor(state.id);
   return (
     <div ref={wrapRef} className={cn("relative", className)}>
       <button
@@ -92,16 +93,22 @@ export function AccountButton({ className, compact = false }: { className?: stri
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label="Your account"
-        className="grid size-11 place-items-center rounded-full border-2 border-white bg-accent text-lg text-ink shadow-soft-sm transition-transform hover:scale-105"
+        className="group grid size-11 place-items-center rounded-full shadow-soft-sm transition-transform hover:scale-105"
       >
-        {initial}
+        <ProfileAvatar userId={state.id} />
       </button>
       {open ? (
         <div
           role="menu"
           className="absolute right-0 top-[calc(100%+8px)] z-50 w-64 animate-pop-in rounded-3xl border border-hairline bg-white p-2 shadow-soft-lg"
         >
-          <p className="truncate px-3 py-2 text-xs text-ink-muted">Signed in as {state.email ?? "you"}</p>
+          <div className="flex items-center gap-3 px-3 py-2">
+            <ProfileAvatar userId={state.id} size="lg" className="size-14" />
+            <div className="min-w-0">
+              <p className="text-[15px] text-ink">You&apos;re {character.name}</p>
+              <p className="truncate text-xs text-ink-muted">{state.email ?? "Signed in"}</p>
+            </div>
+          </div>
           <Link
             href="/me"
             role="menuitem"

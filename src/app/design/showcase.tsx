@@ -24,6 +24,8 @@ import {
   SparkleSticker,
 } from "@/components/stickers/stickers";
 
+import { CharacterAvatar, PROFILE_CHARACTERS } from "@/components/avatars/profile-characters";
+
 function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
   return (
     <section className="border-t border-hairline py-12">
@@ -225,6 +227,24 @@ export function DesignShowcase() {
           <div className="col-span-2 grid place-items-center rounded-2xl border-2 border-hairline bg-white p-3">
             <BlobBuddy className="h-14 w-20" />
           </div>
+        </div>
+      </Section>
+
+      <Section
+        title="Profile characters"
+        note="Each account gets one from its user ID, the same on every device. Header size only blinks; hover for the full motion."
+      >
+        <div className="grid grid-cols-3 gap-4 sm:grid-cols-4 lg:grid-cols-6">
+          {PROFILE_CHARACTERS.map((c, i) => (
+            <div key={c.id} className="flex flex-col items-center gap-2 rounded-2xl border-2 border-hairline bg-white p-4 text-center">
+              <CharacterAvatar character={c} size="lg" delay={-i * 0.37} />
+              <p className="text-ink">{c.name}</p>
+              <div className="group flex gap-1.5">
+                <CharacterAvatar character={c} size="md" delay={-i * 0.41} />
+                <CharacterAvatar character={c} size="sm" />
+              </div>
+            </div>
+          ))}
         </div>
       </Section>
 
