@@ -1,0 +1,28 @@
+<!-- FridgeMap auth email. Paste into Supabase > Authentication > Emails > Templates (Confirm sign up). -->
+<link href="https://fonts.googleapis.com/css2?family=Questrial&display=swap" rel="stylesheet">
+<div style="background:#FFFDF2;padding:28px 12px;font-family:Questrial,'Segoe UI',Roboto,Arial,Helvetica,sans-serif;color:#0A2623;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;margin:0 auto;">
+    <tr><td style="padding:0 4px 16px;">
+      <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+        <td style="width:40px;vertical-align:middle;"><img src="{{ .SiteURL }}/email-logo.png" width="40" height="40" alt="" style="display:block;width:40px;height:40px;border:0;"></td>
+        <td style="padding-left:10px;font-size:22px;"><span style="color:#0F3934;">Fridge</span>Map</td>
+      </tr></table>
+    </td></tr>
+    <tr><td style="background:#FFFFFF;border:2px solid #3B514F;border-radius:24px;padding:28px 24px;">
+      <span style="display:inline-block;background:#E6F7E5;color:#0F3934;border:1px solid #BFE8BA;border-radius:999px;padding:5px 12px;font-size:13px;">
+        <span style="color:#7AD371;">&#9679;</span>&nbsp; Welcome
+      </span>
+      <h1 style="margin:18px 0 10px;font-size:28px;font-weight:normal;line-height:1.2;letter-spacing:-0.3px;">Welcome to FridgeMap</h1>
+      <p style="margin:0 0 26px;font-size:17px;line-height:1.55;color:#3B514F;">Tap the button to finish signing in. Then you can save portions near you and share extra food. There's no password to remember.</p>
+      <a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email" style="display:inline-block;background:#0F3934;color:#FFFFFF;text-decoration:none;font-size:17px;padding:15px 30px;border-radius:999px;border:2px solid #0F3934;">Sign me in &rarr;</a>
+      <!-- Add once the sign-in page has a code box:
+      <p style="margin:28px 0 8px;font-size:15px;color:#3B514F;">Or type this code on the sign-in page:</p>
+      <p style="margin:0;display:inline-block;background:#FAF2D6;border-radius:16px;padding:10px 18px;font-size:30px;letter-spacing:6px;font-family:'Courier New',monospace;color:#0A2623;">{{ .Token }}</p>
+      -->
+      <p style="margin:28px 0 0;padding-top:18px;border-top:1px solid #ECEAE0;font-size:14px;line-height:1.5;color:#566B69;">Didn't ask for this? Ignore this email and no account will be made.</p>
+    </td></tr>
+    <tr><td style="padding:18px 8px 0;text-align:center;font-size:13px;line-height:1.5;color:#566B69;">
+      Free food, right around the corner.<br>FridgeMap is always free. We'll never ask for money or your password.
+    </td></tr>
+  </table>
+</div>
