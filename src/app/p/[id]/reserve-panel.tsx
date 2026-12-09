@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CircleCheck, MapPin, Navigation, PartyPopper, StickyNote } from "lucide-react";
 import { directionsUrl } from "@/lib/share";
+import { RouteButton } from "@/components/map/route-button";
 import {
   MAX_PORTIONS_PER_RESERVATION,
   cancelReservation,
@@ -198,7 +199,14 @@ function FinderPanel({ userId, ...props }: Props & { userId: string }) {
 
         {live ? (
           <div className="mt-4 space-y-2">
-            <DirectionsLink lat={to.lat} lng={to.lng} label="Directions to the pickup" />
+            <RouteButton
+              lat={to.lat}
+              lng={to.lng}
+              approximate={!exact}
+              label={pickup.data?.address ?? (exact ? "The pickup spot" : "The pickup area (exact spot not shared yet)")}
+            >
+              {exact ? "Show me the way" : "Show the way to the area"}
+            </RouteButton>
             {confirmCancel ? (
               <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
                 <Button variant="danger" size="sm" loading={cancel.isPending} onClick={() => cancel.mutate()}>

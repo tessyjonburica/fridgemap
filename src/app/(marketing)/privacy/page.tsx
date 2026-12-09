@@ -110,7 +110,12 @@ const sections: TextSection[] = [
             the pin position, is sent to it through our server, so it doesn&apos;t see your IP address.
           </li>
           <li>
-            <strong>Google Maps</strong> opens only when you tap &ldquo;Directions&rdquo;. Google&apos;s own privacy
+            <strong>OpenStreetMap routing services</strong> (FOSSGIS and OSRM) draw the route when you open directions
+            after reserving. Your current position and the pickup spot are sent to them through our server, so they
+            don&apos;t see your IP address, and we don&apos;t keep your position.
+          </li>
+          <li>
+            <strong>Google Maps</strong> opens only when you tap &ldquo;Directions&rdquo; or &ldquo;Open in Google Maps&rdquo;. Google&apos;s own privacy
             policy applies there.
           </li>
         </ul>

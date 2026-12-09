@@ -46,6 +46,10 @@ export default defineConfig({
         // Address search is proxied by /api/geocode; point it at the mock's Photon stand-in.
         PHOTON_URL: `http://localhost:${MOCK_PORT}/__photon`,
         NOMINATIM_URL: `http://localhost:${MOCK_PORT}/__nominatim`,
+        // In-app directions (/api/directions) use the mock's routing stand-ins.
+        OSRM_URL: `http://localhost:${MOCK_PORT}/__osrm`,
+        VALHALLA_URL: `http://localhost:${MOCK_PORT}/__valhalla`,
+        OSRM_DEMO_URL: `http://localhost:${MOCK_PORT}/__osrm-demo`,
       },
       reuseExistingServer: !process.env.CI,
     },

@@ -125,6 +125,27 @@ function fixtures() {
 }
 
 let db = fixtures();
+// POST /__routing-down {"down": true} makes every routing stand-in fail, like a real outage.
+let routingDown = false;
+
+/** A believable street route for the routing stand-ins: along one road, then the cross street. */
+function mockRoute(path) {
+  const m = path.match(/(-?[\d.]+),(-?[\d.]+);(-?[\d.]+),(-?[\d.]+)$/);
+  if (!m) return null;
+  const [lng1, lat1, lng2, lat2] = m.slice(1).map(Number);
+  const coordinates = [
+    [lng1, lat1],
+    [lng1 + (lng2 - lng1) * 0.1, lat1 + (lat2 - lat1) * 0.45],
+    [lng1 + (lng2 - lng1) * 0.15, lat1 + (lat2 - lat1) * 0.8],
+    [lng1 + (lng2 - lng1) * 0.6, lat1 + (lat2 - lat1) * 0.85],
+    [lng2, lat2],
+  ];
+  const toM = (a, b) => Math.hypot((b[0] - a[0]) * 110_400, (b[1] - a[1]) * 110_540);
+  let distance = 0;
+  for (let i = 1; i < coordinates.length; i++) distance += toM(coordinates[i - 1], coordinates[i]);
+  const speed = path.includes("routed-car") || path.startsWith("/__osrm-demo") ? 8 : 1.3;
+  return { code: "Ok", routes: [{ distance, duration: distance / speed, geometry: { type: "LineString", coordinates } }] };
+}
 
 // ---------- helpers ----------
 
@@ -530,11 +551,22 @@ const server = createServer(async (req, res) => {
   try {
     if (path === "/__reset" && req.method === "POST") {
       db = fixtures();
+      routingDown = false;
       return send(res, 200, { ok: true });
     }
     if (path === "/__map-style.json") {
       // Plain cream map style for offline runs (NEXT_PUBLIC_MAP_STYLE_URL).
       return send(res, 200, { version: 8, sources: {}, layers: [{ id: "background", type: "background", paint: { "background-color": "#FFFDF2" } }] });
+    }
+    // Routing stand-ins for /api/directions (OSRM_URL, VALHALLA_URL, OSRM_DEMO_URL).
+    if (path === "/__routing-down" && req.method === "POST") {
+      routingDown = JSON.parse((await readBody(req)).toString() || "{}").down !== false;
+      return send(res, 200, { routingDown });
+    }
+    if (path.startsWith("/__osrm") || path.startsWith("/__valhalla")) {
+      if (routingDown || path.startsWith("/__valhalla")) return send(res, 503, { message: "down" });
+      const route = mockRoute(path);
+      return route ? send(res, 200, route) : send(res, 400, { code: "InvalidQuery" });
     }
     // Photon stand-in for /api/geocode (PHOTON_URL).
     if (path === "/__photon/api/") {
