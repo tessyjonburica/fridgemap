@@ -84,8 +84,13 @@ export function MapApp() {
   });
 
 
-  // Distances in the list are from you when we know where you are, else from the map centre.
-  const origin: LatLng = geo.position ?? viewport.center;
+  // Distances in the list are from you when you're in (or near) the area on the map.
+  // If you've moved the map somewhere else, measure from the map centre instead, so
+  // the cards agree with the "within X km" line (not "201 km" from where you are).
+  const nearYou =
+    geo.position !== null &&
+    distanceMeters(geo.position, viewport.center) <= Math.max(viewport.radius * 1.5, 5_000);
+  const origin: LatLng = nearYou && geo.position ? geo.position : viewport.center;
 
   const posts = useMemo(() => {
     const list = postsQuery.data ?? [];
@@ -168,7 +173,7 @@ export function MapApp() {
           <p className="text-sm text-ink-70" aria-live="polite">
             {loading
               ? "Looking around…"
-              : `${count} ${showSpotsList ? (count === 1 ? "spot" : "spots") : count === 1 ? "post" : "posts"} within ${formatDistance(viewport.radius)}`}
+              : `${count} ${showSpotsList ? (count === 1 ? "spot" : "spots") : count === 1 ? "post" : "posts"} within ${formatDistance(viewport.radius)}${nearYou ? " of you" : geo.position ? " of the map centre" : ""}`}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -348,6 +353,6 @@ function byDistance<T extends { lat: number; lng: number }>(items: T[], origin: 
 }
 
 function distanceFrom(origin: LatLng, p: { lat: number; lng: number }) {
-  // Server distance is from the map centre; recompute from the user when known.
+  // Server distance is from the rounded query centre; recompute from the exact origin.
   return distanceMeters(origin, p);
 }
