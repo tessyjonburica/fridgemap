@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { LoaderCircle, MapPin, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import type { LatLng } from "@/lib/geo";
-import { searchPlaces, type Place } from "@/lib/queries/geocode";
+import { searchPlaces, SearchNeedsSubmit, type Place } from "@/lib/queries/geocode";
 
 /** Area / address search with keyboard-friendly suggestions. */
 export function SearchBox({
@@ -21,6 +21,8 @@ export function SearchBox({
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Set when live suggestions are down but Enter can still search (see /api/geocode).
+  const [needsSubmit, setNeedsSubmit] = useState(false);
   const [active, setActive] = useState(-1);
   const listId = useId();
   const nearRef = useRef(near);
@@ -30,28 +32,54 @@ export function SearchBox({
 
   // Debounced search; cancels the previous request as you type.
   // Short queries do nothing: the list is hidden for them (see showList).
+  const submitRef = useRef<AbortController | null>(null);
+  const run = (q: string, signal: AbortSignal, submit: boolean) => {
+    setLoading(true);
+    searchPlaces(q, nearRef.current, signal, submit)
+      .then((r) => {
+        setResults(r);
+        setError(null);
+        setNeedsSubmit(false);
+        setActive(r.length ? 0 : -1);
+      })
+      .catch((e: unknown) => {
+        if ((e as Error).name === "AbortError") return;
+        setResults([]);
+        setActive(-1);
+        if (e instanceof SearchNeedsSubmit) {
+          setNeedsSubmit(true);
+          setError(null);
+        } else {
+          setNeedsSubmit(false);
+          setError("Search isn't working right now. Try again in a minute, or move the map instead.");
+        }
+      })
+      .finally(() => {
+        if (!signal.aborted) setLoading(false);
+      });
+  };
+
   useEffect(() => {
     const q = query.trim();
     if (q.length < 2) return;
     const ctrl = new AbortController();
-    const t = setTimeout(() => {
-      setLoading(true);
-      searchPlaces(q, nearRef.current, ctrl.signal)
-        .then((r) => {
-          setResults(r);
-          setError(null);
-          setActive(r.length ? 0 : -1);
-        })
-        .catch((e: unknown) => {
-          if ((e as Error).name !== "AbortError") setError("Search isn't working right now.");
-        })
-        .finally(() => setLoading(false));
-    }, 300);
+    const t = setTimeout(() => run(q, ctrl.signal, false), 300);
     return () => {
       clearTimeout(t);
       ctrl.abort();
+      submitRef.current?.abort();
     };
   }, [query]);
+
+  const submit = () => {
+    const q = query.trim();
+    if (q.length < 2) return;
+    submitRef.current?.abort();
+    const ctrl = new AbortController();
+    submitRef.current = ctrl;
+    setOpen(true);
+    run(q, ctrl.signal, true);
+  };
 
   const pick = (p: Place) => {
     onPick(p);
@@ -76,6 +104,11 @@ export function SearchBox({
           onFocus={() => setOpen(true)}
           onBlur={() => setTimeout(() => setOpen(false), 150)}
           onKeyDown={(e) => {
+            if (e.key === "Enter" && needsSubmit && !loading) {
+              e.preventDefault();
+              submit();
+              return;
+            }
             if (!showList || results.length === 0) return;
             if (e.key === "ArrowDown") {
               e.preventDefault();
@@ -106,6 +139,8 @@ export function SearchBox({
             onClick={() => {
               setQuery("");
               setResults([]);
+              setError(null);
+              setNeedsSubmit(false);
             }}
             className="grid size-9 place-items-center rounded-full text-ink-70 hover:bg-black/5"
             aria-label="Clear search"
@@ -123,6 +158,19 @@ export function SearchBox({
         >
           {error ? (
             <li className="px-4 py-3 text-sm text-ink-70">{error}</li>
+          ) : needsSubmit && !loading ? (
+            <li>
+              <button
+                type="button"
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  submit();
+                }}
+                className="w-full rounded-2xl px-4 py-3 text-left text-sm text-ink-70 hover:bg-section"
+              >
+                Live suggestions are down. Press Enter or tap here to search for &ldquo;{query.trim()}&rdquo;.
+              </button>
+            </li>
           ) : results.length === 0 && !loading ? (
             <li className="px-4 py-3 text-sm text-ink-70">No places found. Try a nearby landmark.</li>
           ) : (

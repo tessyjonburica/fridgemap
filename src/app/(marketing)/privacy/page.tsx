@@ -107,7 +107,7 @@ const sections: TextSection[] = [
           </li>
           <li>
             <strong>Photon (Komoot)</strong> turns addresses into map positions. What you type in the address search, or
-            the pin position, is sent to it.
+            the pin position, is sent to it through our server, so it doesn&apos;t see your IP address.
           </li>
           <li>
             <strong>Google Maps</strong> opens only when you tap &ldquo;Directions&rdquo;. Google&apos;s own privacy

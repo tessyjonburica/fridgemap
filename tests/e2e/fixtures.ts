@@ -9,22 +9,11 @@ const STUB_STYLE = {
   layers: [{ id: "background", type: "background", paint: { "background-color": "#FFFDF2" } }],
 };
 
-const PHOTON_SEARCH = {
-  features: [
-    {
-      geometry: { coordinates: [3.3792, 6.5244] },
-      properties: { osm_id: 1, osm_type: "N", name: "Yaba Market", district: "Yaba", city: "Lagos", country: "Nigeria" },
-    },
-  ],
-};
-const PHOTON_REVERSE = {
-  features: [{ geometry: { coordinates: [3.3792, 6.5244] }, properties: { district: "Yaba", street: "Herbert Macaulay Way", housenumber: "12" } }],
-};
-
 async function stubOutsideServices(page: Page) {
   await page.route("https://tiles.openfreemap.org/**", (route) => route.fulfill({ json: STUB_STYLE }));
-  await page.route("https://photon.komoot.io/reverse**", (route) => route.fulfill({ json: PHOTON_REVERSE }));
-  await page.route("https://photon.komoot.io/api/**", (route) => route.fulfill({ json: PHOTON_SEARCH }));
+  // Address search goes through /api/geocode to the mock's /__photon (PHOTON_URL), so the
+  // browser should never call Photon itself.
+  await page.route("https://photon.komoot.io/**", (route) => route.abort());
   // Vercel Analytics only exists on Vercel.
   await page.route("**/_vercel/**", (route) => route.fulfill({ status: 204, body: "" }));
 }

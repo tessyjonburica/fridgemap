@@ -536,6 +536,30 @@ const server = createServer(async (req, res) => {
       // Plain cream map style for offline runs (NEXT_PUBLIC_MAP_STYLE_URL).
       return send(res, 200, { version: 8, sources: {}, layers: [{ id: "background", type: "background", paint: { "background-color": "#FFFDF2" } }] });
     }
+    // Photon stand-in for /api/geocode (PHOTON_URL).
+    if (path === "/__photon/api/") {
+      // A query starting with "outage" acts as if Photon is down.
+      if ((url.searchParams.get("q") ?? "").startsWith("outage")) return send(res, 503, { message: "down" });
+      return send(res, 200, {
+        features: [
+          {
+            geometry: { coordinates: [3.3792, 6.5244] },
+            properties: { osm_id: 1, osm_type: "N", name: "Yaba Market", district: "Yaba", city: "Lagos", country: "Nigeria" },
+          },
+        ],
+      });
+    }
+    if (path === "/__photon/reverse") {
+      return send(res, 200, {
+        features: [{ geometry: { coordinates: [3.3792, 6.5244] }, properties: { district: "Yaba", street: "Herbert Macaulay Way", housenumber: "12" } }],
+      });
+    }
+    // Nominatim stand-in, the fallback when Photon is down (NOMINATIM_URL).
+    if (path === "/__nominatim/search") {
+      return send(res, 200, [
+        { osm_id: 2, osm_type: "way", lat: "6.5", lon: "3.38", name: "Outage Close", address: { suburb: "Yaba", city: "Lagos", country: "Nigeria" } },
+      ]);
+    }
     if (path === "/__state") {
       return send(res, 200, { posts: db.posts, reservations: db.reservations, uploads: [...db.uploads.keys()] });
     }
