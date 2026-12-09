@@ -59,7 +59,7 @@ export function ShareButtons({ text, url }: { text: string; url: string }) {
         target="_blank"
         rel="noopener noreferrer"
         className={buttonStyles({ variant: "ghost", size: "sm" })}
-        aria-label="Share on X"
+        aria-label="Post on X"
       >
         <XIcon />
         Post

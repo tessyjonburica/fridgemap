@@ -2,7 +2,8 @@ import type { StyleSpecification } from "maplibre-gl";
 
 // Free OpenStreetMap vector tiles from OpenFreeMap (no API key), recoloured
 // to match FridgeMap: cream paper, soft green parks, calm blue water.
-const BASE_STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
+// NEXT_PUBLIC_MAP_STYLE_URL swaps it (a self-hosted copy, or a stub for offline tests).
+const BASE_STYLE_URL = process.env.NEXT_PUBLIC_MAP_STYLE_URL || "https://tiles.openfreemap.org/styles/positron";
 
 const C = {
   paper: "#FFFDF2",

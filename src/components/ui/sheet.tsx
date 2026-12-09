@@ -6,6 +6,7 @@ import {
   useDragControls,
   useMotionValue,
   useReducedMotion,
+  type MotionValue,
   type PanInfo,
 } from "motion/react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
@@ -84,7 +85,9 @@ function BottomSheet({
 }) {
   const reduce = useReducedMotion();
   const controls = useDragControls();
-  const y = useMotionValue(10_000);
+  // Before hydration the sheet sits at "half" (46% of the 92dvh sheet) with CSS
+  // units, so the list header shows on first paint instead of after the JS loads.
+  const y = useMotionValue<number | string>("46dvh");
   const [height, setHeight] = useState(0);
   const [internalSnap, setInternalSnap] = useState<SheetSnap>("half");
   const snap = controlledSnap ?? internalSnap;
@@ -114,7 +117,7 @@ function BottomSheet({
       y.set(target);
       ready.current = true;
     } else {
-      animate(y, target, SPRING);
+      animate(y as MotionValue<number>, target, SPRING);
     }
   }, [snap, height, offsetFor, reduce, y]);
 
@@ -122,11 +125,11 @@ function BottomSheet({
     if (controlledSnap === undefined) setInternalSnap(s);
     onSnapChange?.(s);
     // Re-animate even if the snap didn't change (e.g. small drag released).
-    if (s === snap) animate(y, offsetFor(s), SPRING);
+    if (s === snap) animate(y as MotionValue<number>, offsetFor(s), SPRING);
   };
 
   const onDragEnd = (_: unknown, info: PanInfo) => {
-    const current = y.get();
+    const current = Number(y.get());
     const projected = current + info.velocity.y * 0.2;
     const options: SheetSnap[] = ["full", "half", "peek"];
     const nearest = options.reduce((best, s) =>
@@ -160,7 +163,7 @@ function BottomSheet({
         <button
           type="button"
           onClick={cycle}
-          className="mx-auto mb-3 block h-6 w-16 rounded-full focus-visible:outline-2 focus-visible:outline-accent"
+          className="mx-auto mb-3 block h-6 w-16 rounded-full focus-visible:outline-2 focus-visible:outline-deep"
           aria-label={snap === "full" ? "Collapse list" : "Expand list"}
         >
           <span className="mx-auto block h-1.5 w-12 rounded-full bg-ink/15" />

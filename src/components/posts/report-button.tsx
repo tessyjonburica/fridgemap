@@ -115,7 +115,7 @@ export function ReportButton({ postId, authorId, className }: { postId: string; 
               disabled={send.isPending}
               onClick={() => send.mutate(r.value)}
               className={cn(
-                "flex min-h-14 flex-col items-start justify-center rounded-2xl border-2 border-hairline bg-paper px-4 py-2.5 text-left transition-all hover:border-deep/40 hover:bg-white focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-60",
+                "flex min-h-14 flex-col items-start justify-center rounded-2xl border-2 border-hairline bg-paper px-4 py-2.5 text-left transition-all hover:border-deep/40 hover:bg-white focus-visible:outline-2 focus-visible:outline-deep disabled:opacity-60",
                 sending && "border-deep bg-mint",
               )}
             >

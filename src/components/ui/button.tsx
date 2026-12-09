@@ -7,7 +7,7 @@ export type ButtonVariant = "primary" | "ghost" | "accent" | "glass" | "outline"
 export type ButtonSize = "sm" | "md" | "lg" | "icon";
 
 const base =
-  "group relative inline-flex select-none items-center justify-center gap-2.5 whitespace-nowrap rounded-full border font-sans transition-all duration-300 ease-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98]";
+  "group relative inline-flex select-none items-center justify-center gap-2.5 whitespace-nowrap rounded-full border font-sans transition-all duration-300 ease-soft focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98]";
 
 const variants: Record<ButtonVariant, string> = {
   primary: "border-hairline bg-deep text-white hover:bg-deep-hover hover:scale-[1.04]",

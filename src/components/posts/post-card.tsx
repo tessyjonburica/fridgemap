@@ -66,7 +66,7 @@ export function PostCard({
           {post.kind === "spot_update" ? <Badge>Spot</Badge> : null}
           {post.is_demo ? <Badge tone="demo">Demo</Badge> : null}
         </div>
-        <h3 className="line-clamp-2 text-[17px] leading-snug text-ink">{post.title}</h3>
+        <h2 className="line-clamp-2 text-[17px] leading-snug text-ink">{post.title}</h2>
         <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-70">
           <span className="inline-flex items-center gap-1">
             <MapPin className="size-3.5" aria-hidden />
@@ -81,7 +81,7 @@ export function PostCard({
   );
 
   const classes = cn(
-    "group flex w-full gap-4 rounded-card-sm border-2 bg-white p-4 text-left transition-all duration-300 ease-soft hover:-translate-y-0.5 hover:shadow-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+    "group flex w-full gap-4 rounded-card-sm border-2 bg-white p-4 text-left transition-all duration-300 ease-soft hover:-translate-y-0.5 hover:shadow-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep",
     active ? "border-deep shadow-soft" : "border-hairline",
     className,
   );

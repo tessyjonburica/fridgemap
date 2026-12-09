@@ -1,6 +1,6 @@
 "use client";
 
-import dynamic from "next/dynamic";
+import { LazyMiniMap } from "@/components/map/lazy-mini-map";
 import { Clock, MapPin, Navigation } from "lucide-react";
 import { timeAgo, timeLeft } from "@/lib/format";
 import { directionsUrl } from "@/lib/share";
@@ -14,10 +14,6 @@ import { FoodTagBadge } from "@/components/ui/chip";
 import { PostCard } from "@/components/posts/post-card";
 import { ShareButtons } from "@/components/posts/share-buttons";
 
-const MiniMap = dynamic(() => import("@/components/map/mini-map").then((m) => m.MiniMap), {
-  ssr: false,
-  loading: () => <div className="h-full w-full bg-[#F4F1E3]" aria-hidden />,
-});
 
 export function SpotView({ spot, updates, url }: { spot: SpotDetail; updates: PostDetail[]; url: string }) {
   const now = useNow();
@@ -73,11 +69,11 @@ export function SpotView({ spot, updates, url }: { spot: SpotDetail; updates: Po
       </a>
 
       <div className="relative h-48 overflow-hidden rounded-card-sm border-2 border-hairline">
-        <MiniMap lat={spot.lat} lng={spot.lng}>
+        <LazyMiniMap lat={spot.lat} lng={spot.lng}>
           <span className="grid size-10 place-items-center rounded-xl border-[3px] border-ink bg-sky shadow-soft">
             <FridgeSticker className="size-7" />
           </span>
-        </MiniMap>
+        </LazyMiniMap>
       </div>
 
       <section aria-labelledby="live-heading" className="space-y-3">

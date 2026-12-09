@@ -325,7 +325,7 @@ function WhoItsFor() {
 
 function Impact() {
   return (
-    <section className="grid-texture bg-deep px-4 py-20 text-white md:px-6 md:py-28">
+    <section className="on-dark grid-texture bg-deep px-4 py-20 text-white md:px-6 md:py-28">
       <div className="mx-auto max-w-6xl">
         <div className="max-w-2xl">
           <p className="text-sm uppercase tracking-wider text-accent">Live numbers</p>
