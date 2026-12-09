@@ -567,8 +567,12 @@ const server = createServer(async (req, res) => {
     // Auth
     if (path === "/auth/v1/otp" && req.method === "POST") return send(res, 200, {});
     if (path === "/auth/v1/verify" && req.method === "POST") {
-      // Test convention: token_hash is the email address to sign in as.
+      // Test convention: token_hash is the email address to sign in as. A typed code
+      // ({ email, token }) is accepted only when it is 123456.
       const body = JSON.parse((await readBody(req)).toString() || "{}");
+      if (body.token !== undefined && body.token !== "123456") {
+        return send(res, 403, { code: "otp_expired", message: "Token has expired or is invalid" });
+      }
       const email = body.token_hash ?? body.email;
       if (!email || !email.includes("@")) return send(res, 400, { code: "otp_expired", message: "Token has expired or is invalid" });
       return send(res, 200, sessionFor(userFor(email)));

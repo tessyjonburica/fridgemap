@@ -15,10 +15,8 @@
       <h1 style="margin:18px 0 10px;font-size:28px;font-weight:normal;line-height:1.2;letter-spacing:-0.3px;">Your sign-in link is here</h1>
       <p style="margin:0 0 26px;font-size:17px;line-height:1.55;color:#3B514F;">Tap the button to sign in to FridgeMap. The link works once and expires soon.</p>
       <a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email" style="display:inline-block;background:#0F3934;color:#FFFFFF;text-decoration:none;font-size:17px;padding:15px 30px;border-radius:999px;border:2px solid #0F3934;">Sign me in &rarr;</a>
-      <!-- Add once the sign-in page has a code box:
-      <p style="margin:28px 0 8px;font-size:15px;color:#3B514F;">Or type this code on the sign-in page:</p>
+      <p style="margin:28px 0 8px;font-size:15px;color:#3B514F;">Link not working? Type this code on the sign-in page:</p>
       <p style="margin:0;display:inline-block;background:#FAF2D6;border-radius:16px;padding:10px 18px;font-size:30px;letter-spacing:6px;font-family:'Courier New',monospace;color:#0A2623;">{{ .Token }}</p>
-      -->
       <p style="margin:28px 0 0;padding-top:18px;border-top:1px solid #ECEAE0;font-size:14px;line-height:1.5;color:#566B69;">Didn't ask for this? You can ignore this email. Nobody can sign in without it.</p>
     </td></tr>
     <tr><td style="padding:18px 8px 0;text-align:center;font-size:13px;line-height:1.5;color:#566B69;">
