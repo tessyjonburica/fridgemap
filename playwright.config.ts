@@ -45,6 +45,7 @@ export default defineConfig({
         NEXT_PUBLIC_MAP_STYLE_URL: `http://localhost:${MOCK_PORT}/__map-style.json`,
         // Address search is proxied by /api/geocode; point it at the mock's Photon stand-in.
         PHOTON_URL: `http://localhost:${MOCK_PORT}/__photon`,
+        NOMINATIM_URL: `http://localhost:${MOCK_PORT}/__nominatim`,
       },
       reuseExistingServer: !process.env.CI,
     },

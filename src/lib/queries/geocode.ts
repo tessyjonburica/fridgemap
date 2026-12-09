@@ -23,16 +23,29 @@ type PhotonFeature = {
  * /api/geocode route (see src/app/api/geocode). Results are biased towards `near`
  * so local places come first.
  */
-export async function searchPlaces(query: string, near: LatLng, signal?: AbortSignal): Promise<Place[]> {
+/** Thrown when as-you-type search is down but pressing Enter can still search. */
+export class SearchNeedsSubmit extends Error {
+  constructor() {
+    super("Press Enter to search");
+    this.name = "SearchNeedsSubmit";
+  }
+}
+
+export async function searchPlaces(query: string, near: LatLng, signal?: AbortSignal, submit = false): Promise<Place[]> {
   const q = query.trim();
   if (q.length < 2) return [];
   const url = new URL("/api/geocode/search", window.location.origin);
   url.searchParams.set("q", q);
   url.searchParams.set("lat", String(near.lat));
   url.searchParams.set("lon", String(near.lng));
+  if (submit) url.searchParams.set("submit", "1");
 
   const res = await fetch(url, { signal });
-  if (!res.ok) throw new Error("Search is unavailable right now");
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null)) as { retryOnSubmit?: boolean } | null;
+    if (body?.retryOnSubmit) throw new SearchNeedsSubmit();
+    throw new Error("Search is unavailable right now");
+  }
   const json = (await res.json()) as { features?: PhotonFeature[] };
 
   const seen = new Set<string>();
