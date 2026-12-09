@@ -104,7 +104,7 @@ Sign-in links need Supabase → Authentication → URL Configuration: Site URL s
 | Command | What it covers |
 |---|---|
 | `npm run test:e2e` | Playwright on a phone (Pixel 7) and desktop: find food → sign in → reserve → see the exact address → cancel; the same with the keyboard only; share food in three steps → All gone; axe WCAG 2.1 AA checks on 12 pages. Builds the app and points it at `tests/e2e/mock/supabase.mjs`, a small in-memory stand-in for Supabase, so it needs no network or keys. |
-| `npm run lint`, `npx tsc --noEmit` | ESLint and strict TypeScript |
+| `npm run lint`, `npx next typegen && npx tsc --noEmit` | ESLint and strict TypeScript |
 | `supabase/tests/*.sql` | 49 checks of the security rules (over-booking, address privacy, limits, reports, admin), run inside a transaction that rolls back. Paste into the Supabase SQL editor. |
 
 CI (`.github/workflows/ci.yml`) runs type checks, lint and the Playwright suite on every pull request.
