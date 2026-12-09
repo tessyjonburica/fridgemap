@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import Link from "next/link";
 import { Mail } from "lucide-react";
 import { TextPage, type TextSection } from "@/components/marketing/text-page";
@@ -6,10 +7,12 @@ import { FridgeSticker } from "@/components/stickers/stickers";
 import { buttonStyles } from "@/components/ui/button";
 import { CONTACT_EMAIL, contactHref } from "@/lib/contact";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "About",
-  description: "Why FridgeMap exists, how it works and how to get in touch.",
-};
+  description:
+    "Why FridgeMap exists: a free, non-commercial map that connects people in Lagos who have extra food with neighbours who need it, so good food gets eaten instead of thrown away.",
+  path: "/about",
+});
 
 const sections: TextSection[] = [
   {

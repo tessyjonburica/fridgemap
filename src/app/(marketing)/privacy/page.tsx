@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import { ContactLink } from "@/components/marketing/contact-link";
 import { TextPage, type TextSection } from "@/components/marketing/text-page";
 import { PinSticker } from "@/components/stickers/stickers";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Privacy",
-  description: "What FridgeMap collects, why, who can see it, and how to get it deleted.",
-};
+  description:
+    "What FridgeMap collects, why, who can see it, and how to get it deleted.",
+  path: "/privacy",
+});
 
 const UPDATED = "8 December 2026";
 

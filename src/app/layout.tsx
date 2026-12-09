@@ -4,6 +4,8 @@ import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { Providers } from "./providers";
 import { siteUrl } from "@/lib/share";
+import { SITE, siteJsonLd } from "@/lib/site";
+import { JsonLd } from "@/components/seo/json-ld";
 
 const questrial = Questrial({
   variable: "--font-questrial",
@@ -15,23 +17,47 @@ const questrial = Questrial({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
-    default: "FridgeMap: free food, right around the corner",
-    template: "%s · FridgeMap",
+    default: SITE.title,
+    template: `%s · ${SITE.name}`,
   },
-  description:
-    "A live map of free food nearby. Share extra food in seconds, or find food near you and reserve a portion.",
-  applicationName: "FridgeMap",
+  description: SITE.description,
+  applicationName: SITE.name,
+  keywords: [...SITE.keywords],
+  category: "food",
+  creator: SITE.name,
+  publisher: SITE.name,
+  formatDetection: { telephone: false },
+  appleWebApp: { capable: true, title: SITE.name, statusBarStyle: "default" },
+  openGraph: {
+    type: "website",
+    siteName: SITE.name,
+    locale: SITE.locale,
+    title: SITE.title,
+    description: SITE.description,
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE.title,
+    description: SITE.description,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+  },
+  other: { "geo.region": "NG-LA", "geo.placename": SITE.city },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0F3934",
+  themeColor: SITE.themeColor,
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${questrial.variable} h-full`}>
+    <html lang="en-NG" className={`${questrial.variable} h-full`}>
       <body className="flex min-h-full flex-col">
         <a
           href="#main"
@@ -40,6 +66,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <Providers>{children}</Providers>
+        <JsonLd data={siteJsonLd()} />
         <Analytics />
       </body>
     </html>

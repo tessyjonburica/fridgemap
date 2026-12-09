@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { DetailShell, DetailSkeleton } from "@/components/layout/detail-shell";
@@ -10,14 +11,16 @@ import { PostView } from "./post-view";
 export async function generateMetadata({ params }: PageProps<"/p/[id]">): Promise<Metadata> {
   const { id } = await params;
   const post = await getPost(id);
-  if (!post) return { title: "Post not found" };
+  if (!post) return { title: "Post not found", robots: { index: false } };
   const where = post.area_label ? ` in ${post.area_label}` : "";
-  const description = `Free food${where}: ${post.portions_left} of ${post.portions_total} portions left. Reserve a portion on FridgeMap.`;
+  const open = post.status === "active" && post.portions_left > 0;
+  const description = open
+    ? `Free food${where}: ${post.portions_left} of ${post.portions_total} portions left. Reserve a portion on FridgeMap and collect it nearby.`
+    : `This free food${where} has all been collected. Find more free food near you on FridgeMap.`;
   return {
-    title: post.title,
-    description,
-    openGraph: { title: post.title, description, type: "website", url: `/p/${post.id}` },
-    twitter: { card: "summary_large_image", title: post.title, description },
+    ...pageMetadata({ title: `${post.title}${where}`, description, path: `/p/${post.id}` }),
+    // Posts last a few hours: let people share them, but keep finished and demo posts out of search.
+    robots: open && !post.is_demo ? undefined : { index: false, follow: true },
   };
 }
 

@@ -19,11 +19,13 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { cn } from "@/lib/utils/cn";
+import { JsonLd } from "@/components/seo/json-ld";
+import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: { absolute: "FridgeMap: free food, right around the corner" },
-  description:
-    "A live map of free food nearby. Party leftovers, bakery surplus, community fridges and home cooking. Share extra food in seconds, or find food near you and reserve a portion.",
+  title: { absolute: SITE.title },
+  description: SITE.description,
+  alternates: { canonical: "/" },
 };
 
 export default function Home() {
@@ -36,6 +38,7 @@ export default function Home() {
       <Impact />
       <Faq />
       <FinalCta />
+      <JsonLd data={faqJsonLd()} />
     </>
   );
 }
@@ -344,7 +347,8 @@ function Impact() {
 
 /* ---------------- FAQ ---------------- */
 
-const FAQ: { q: string; a: React.ReactNode }[] = [
+// `text` is the plain answer for search engines when `a` has links in it.
+const FAQ: { q: string; a: React.ReactNode; text?: string }[] = [
   {
     q: "Is it really free?",
     a: "Yes. Nobody pays for food on FridgeMap and nobody sells it. If a post asks for money, please report it and we'll take it down.",
@@ -369,6 +373,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
         has simple tips for sharing and collecting.
       </>
     ),
+    text: "People who share confirm their food is fresh and stored properly, and cooked food gets short pickup windows. But it's shared by people, not checked by us, so always look, smell and use your judgement. The FridgeMap food safety guide has simple tips for sharing and collecting.",
   },
   {
     q: "Will strangers see my home address?",
@@ -380,13 +385,25 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Where does FridgeMap work?",
-    a: "Anywhere. We're starting in Lagos, but you can share or find food in any town or city.",
+    a: "Anywhere. We're starting in Lagos, Nigeria, but you can share or find food in any town or city.",
   },
   {
     q: "What if something's wrong with a post?",
     a: "Tap “Report a problem” on the post and pick a reason. That's two taps. A post reported by three people is hidden straight away while the team takes a look.",
   },
 ];
+
+function faqJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQ.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.text ?? String(f.a) },
+    })),
+  };
+}
 
 function Faq() {
   return (
