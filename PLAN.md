@@ -170,7 +170,7 @@ About 2.5–3 weeks in total. Phases 0–6 give a usable version in about 10 day
 - [x] Sign-in: email magic link only for now
 - [x] GitHub: private repo, deployed on Vercel
 
-## Progress (updated 2026-12-08)
+## Progress (updated 2026-12-09)
 
 - [x] Phase 0: setup (Next.js 16, Tailwind v4, sticker tokens, GitHub, Vercel)
 - [x] Phase 1: database (migrations in `supabase/migrations`, 27 rule tests pass, Lagos demo data)
@@ -247,7 +247,7 @@ About 2.5–3 weeks in total. Phases 0–6 give a usable version in about 10 day
   Checked at 412×915 (Pixel 7) and 1440×900 with Playwright against a local stand-in for Supabase (report,
   daily limit, blocked, admin tabs and actions, non-admin, suggest a spot), no console errors.
   To make someone an admin: `update public.profiles set role = 'admin' where id = '<user id>';` (they must sign in once first).
-- [ ] Phase 8: landing + legal. Branch `claude/project-thread-94cmly`. No database changes (uses `impact_stats()` from phase 1).
+- [x] Phase 8: landing + legal. Branch `claude/project-thread-94cmly` (PR 6, merged 2026-12-08). No database changes (uses `impact_stats()` from phase 1).
   Pages live in the `src/app/(marketing)` route group with a shared header (How it works, Food safety, About, account,
   "Find food") and dark footer (`src/components/marketing`).
   `/`: hero with a sticker post-card collage, a scrolling strip of where food comes from, How it works (finding and
@@ -261,9 +261,29 @@ About 2.5–3 weeks in total. Phases 0–6 give a usable version in about 10 day
   account card links to it with a subject line, and the blocked error messages name it. `/about#contact` has it too.
   Checked at 390×844 and 1440×900 with Playwright (no console errors, no sideways scrolling).
 
+- [ ] Phase 9: polish + launch. Branch `claude/project-thread-tpzpmr`. No database changes.
+  Accessibility: axe (WCAG 2.1 AA) found 9 kinds of problem across 13 pages; now 0 on phone and desktop. Muted text
+  `#8FA3A1` → `#566B69` (4.5:1 on white and every pastel), focus ring deep green (leaf green on dark bands, class
+  `on-dark`), "Skip to content" link, `<main>` / `<header>` landmarks on `/map`, card titles `h2` under the page `h1`,
+  "Post on X" label matches its text. Keyboard-only reserve is a Playwright test.
+  Speed: the phone list sheet is placed with CSS before the JS loads (it used to start off-screen, so the list only
+  appeared after hydration), detail-page maps load MapLibre only when scrolled into view, the post page gets the
+  session from the server so "I'm coming" is right in the first paint, and `vercel.json` runs functions in `dub1`
+  next to Supabase eu-west-1. Local Lighthouse mobile (simulated slow 4G, 4x CPU, noisy machine): home 96–98, spot 88,
+  map 83–87, post 78–86, sign-in 88–96; accessibility 100 everywhere. Map and post are short of the 90 target here;
+  hydration (React DOM, ~800 ms of 4x-throttled CPU) is most of what is left. Real numbers need PageSpeed Insights on production.
+  Tests: `npm run test:e2e` (Playwright, Pixel 7 + desktop) builds the app against `tests/e2e/mock/supabase.mjs`, an
+  in-memory Supabase stand-in (auth via `/auth/callback?token_hash=<email>`, PostgREST reads, the RPCs, Storage,
+  Realtime): find → sign in → reserve → exact address → cancel; keyboard-only reserve; share in 3 steps → All gone;
+  axe on 12 pages. 31 pass, 1 skipped (keyboard test runs on desktop only). CI workflow runs tsc, lint and the suite on pull requests.
+  README rewritten with a Mermaid architecture diagram; 50 s phone demo video in `docs/demo.mp4` (recorded against the
+  stand-in, so the map shows a plain cream base instead of streets).
+  Not done: Vercel Analytics (in the stack table, never added).
+
 Notes for whoever continues:
 - Supabase project `fridgemap` (ref `hsteghffpjwjqjlfqmcq`, Teslim org). Keys go in `.env.local` (see `.env.example`); they're not in the repo.
 - Next.js 16: `middleware.ts` is now `src/proxy.ts`; read `node_modules/next/dist/docs/` before using unfamiliar APIs (see AGENTS.md).
 - Cloud sessions: use the "fridgemap" cloud environment (allows Supabase, OpenFreeMap, Photon, Google Fonts and holds the public Supabase keys). The Default one blocks those hosts.
 - MapLibre's worker URL is set in `src/lib/map/worker.ts`; keep it if you upgrade maplibre-gl.
+- Offline testing: `NEXT_PUBLIC_MAP_STYLE_URL` can point at the stand-in's `/__map-style.json`.
 - Don't read `Date.now()` during render in components that are prerendered; use `useNow()` (returns null on the server).

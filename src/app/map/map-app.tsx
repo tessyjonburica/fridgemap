@@ -259,7 +259,7 @@ export function MapApp() {
   }
 
   return (
-    <div className="fixed inset-0 overflow-hidden bg-paper">
+    <main id="main" className="fixed inset-0 overflow-hidden bg-paper">
       <div className="absolute inset-0">
         <FridgeMap
           ref={mapRef}
@@ -277,7 +277,7 @@ export function MapApp() {
 
       {/* Mobile top bar */}
       {!isDesktop ? (
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center gap-2 p-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+        <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center gap-2 p-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
           <div className="pointer-events-auto rounded-full border border-hairline bg-white p-1.5 shadow-soft-sm">
             <Logo compact />
           </div>
@@ -290,7 +290,7 @@ export function MapApp() {
             <Plus className="size-5" />
           </ButtonLink>
           <AccountButton compact className="pointer-events-auto" />
-        </div>
+        </header>
       ) : null}
 
       {/* Locate button */}
@@ -329,7 +329,7 @@ export function MapApp() {
           {list}
         </div>
       </Sheet>
-    </div>
+    </main>
   );
 }
 

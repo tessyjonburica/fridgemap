@@ -31,7 +31,7 @@ export function DetailShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pb-16 pt-5">{children}</main>
+      <main id="main" className="mx-auto w-full max-w-2xl flex-1 px-4 pb-16 pt-5">{children}</main>
     </div>
   );
 }

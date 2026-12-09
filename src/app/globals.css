@@ -17,7 +17,7 @@
   /* Text */
   --color-ink: #0a2623;
   --color-ink-70: rgb(10 38 35 / 0.7);
-  --color-ink-muted: #8fa3a1;
+  --color-ink-muted: #566b69; /* AA (4.5:1) on white and every pastel */
 
   /* Surfaces */
   --color-paper: #fffdf2;
@@ -106,9 +106,15 @@
   ::selection {
     @apply bg-accent text-ink;
   }
+  /* Deep green ring: 3:1+ against cream, white and every pastel. */
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-accent;
+    @apply outline-2 outline-offset-2 outline-deep;
   }
+}
+
+/* On dark surfaces (footer, deep green bands, primary buttons' surroundings) use the leaf green ring. */
+.on-dark :focus-visible {
+  outline-color: var(--color-accent);
 }
 
 /* Hand-drawn grid texture (sketched graph paper) */

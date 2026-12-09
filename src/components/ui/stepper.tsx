@@ -22,7 +22,7 @@ export function Stepper({
   className?: string;
 }) {
   const btn =
-    "grid size-11 place-items-center rounded-full border-2 border-hairline bg-white text-ink transition-all hover:border-deep/40 active:scale-95 disabled:opacity-40 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+    "grid size-11 place-items-center rounded-full border-2 border-hairline bg-white text-ink transition-all hover:border-deep/40 active:scale-95 disabled:opacity-40 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep";
   return (
     <div className={cn("flex items-center gap-3", className)} role="group" aria-label={label}>
       <button type="button" className={btn} onClick={() => onChange(value - 1)} disabled={value <= min} aria-label="One fewer">

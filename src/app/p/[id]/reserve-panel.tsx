@@ -25,6 +25,8 @@ import { StickerBurst } from "@/components/ui/sticker-burst";
 import { SparkleSticker } from "@/components/stickers/stickers";
 
 type Props = {
+  /** The server's view of the session, so the right panel is in the first paint. */
+  viewer?: { id: string; email: string | null } | null;
   postId: string;
   authorId: string | null;
   lat: number;
@@ -45,7 +47,7 @@ const portionsWord = (n: number) => (n === 1 ? "portion" : "portions");
 
 /** "I'm coming" and everything after it: reserve, see the pickup spot, cancel; or, for the giver, All gone. */
 export function ReservePanel(props: Props) {
-  const session = useSessionUser();
+  const session = useSessionUser(props.viewer);
 
   if (session.status === "loading") {
     return <Skeleton className="h-14 w-full rounded-full" />;

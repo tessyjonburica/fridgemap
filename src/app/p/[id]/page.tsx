@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { DetailShell, DetailSkeleton } from "@/components/layout/detail-shell";
+import { getSessionUser } from "@/lib/auth";
 import { getPost } from "@/lib/queries/detail";
 import { siteUrl } from "@/lib/share";
 import { PostView } from "./post-view";
@@ -32,7 +33,7 @@ export default function PostPage({ params }: PageProps<"/p/[id]">) {
 
 async function PostContent({ params }: { params: PageProps<"/p/[id]">["params"] }) {
   const { id } = await params;
-  const post = await getPost(id);
+  const [post, viewer] = await Promise.all([getPost(id), getSessionUser()]);
   if (!post) notFound();
-  return <PostView initial={post} url={`${siteUrl()}/p/${post.id}`} />;
+  return <PostView initial={post} viewer={viewer} url={`${siteUrl()}/p/${post.id}`} />;
 }

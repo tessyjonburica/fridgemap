@@ -47,7 +47,7 @@ export function PostPin({
       ) : null}
       <span
         className={cn(
-          "relative grid size-11 place-items-center rounded-full border-[3px] border-ink shadow-soft group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-accent",
+          "relative grid size-11 place-items-center rounded-full border-[3px] border-ink shadow-soft group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-deep",
           selected ? "bg-white" : toneRing[tone],
         )}
       >
@@ -85,7 +85,7 @@ export function SpotPin({
       aria-label={label}
       aria-pressed={selected}
       className={cn(
-        "grid size-9 place-items-center rounded-xl border-[3px] border-ink bg-sky shadow-soft transition-transform duration-300 ease-out-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+        "grid size-9 place-items-center rounded-xl border-[3px] border-ink bg-sky shadow-soft transition-transform duration-300 ease-out-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep",
         selected ? "z-10 scale-125 bg-white" : "hover:scale-110",
       )}
     >

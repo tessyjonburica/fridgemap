@@ -1,6 +1,7 @@
 "use client";
 
-import dynamic from "next/dynamic";
+import type { SessionUser } from "@/lib/auth";
+import { LazyMiniMap } from "@/components/map/lazy-mini-map";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -26,10 +27,6 @@ import { PortionsBar } from "@/components/ui/portions-bar";
 import { ShareButtons } from "@/components/posts/share-buttons";
 import { ReportButton } from "@/components/posts/report-button";
 
-const MiniMap = dynamic(() => import("@/components/map/mini-map").then((m) => m.MiniMap), {
-  ssr: false,
-  loading: () => <div className="h-full w-full bg-[#F4F1E3]" aria-hidden />,
-});
 
 /**
  * Portions and status, live. Realtime pushes changes as they happen; a slow poll
@@ -86,7 +83,16 @@ function clock(iso: string) {
   return new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 }
 
-export function PostView({ initial, url }: { initial: PostDetail; url: string }) {
+export function PostView({
+  initial,
+  viewer,
+  url,
+}: {
+  initial: PostDetail;
+  /** Who's looking, as the server saw it (null = signed out). */
+  viewer: SessionUser | null;
+  url: string;
+}) {
   const now = useNow();
   const justPosted = useJustPosted();
   const { live, patch } = useLivePost(initial);
@@ -198,6 +204,7 @@ export function PostView({ initial, url }: { initial: PostDetail; url: string })
 
       {/* Actions: reserve / your reservation / giver controls */}
       <ReservePanel
+        viewer={viewer}
         postId={post.id}
         authorId={post.author_id}
         lat={post.lat}
@@ -219,13 +226,13 @@ export function PostView({ initial, url }: { initial: PostDetail; url: string })
       {/* Where */}
       <section className="overflow-hidden rounded-card-sm border-2 border-hairline bg-white" aria-label="Where">
         <div className="relative h-48">
-          <MiniMap lat={post.lat} lng={post.lng} approximate={approximate}>
+          <LazyMiniMap lat={post.lat} lng={post.lng} approximate={approximate}>
             <span className="grid size-11 place-items-center rounded-full border-[3px] border-ink bg-accent shadow-soft">
               <span className="grid size-8 place-items-center rounded-full bg-white">
                 <FoodSticker tag={post.tags[0] ?? "other"} className="size-6" />
               </span>
             </span>
-          </MiniMap>
+          </LazyMiniMap>
         </div>
         <div className="space-y-2 p-5">
           <p className="inline-flex items-center gap-1.5 text-ink">
@@ -251,7 +258,7 @@ export function PostView({ initial, url }: { initial: PostDetail; url: string })
       {post.spot ? (
         <Link
           href={`/s/${post.spot.id}`}
-          className="group flex items-center gap-4 rounded-card-sm border-2 border-hairline bg-white p-4 transition-all hover:-translate-y-0.5 hover:shadow-soft focus-visible:outline-2 focus-visible:outline-accent"
+          className="group flex items-center gap-4 rounded-card-sm border-2 border-hairline bg-white p-4 transition-all hover:-translate-y-0.5 hover:shadow-soft focus-visible:outline-2 focus-visible:outline-deep"
         >
           <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-sky">
             <FridgeSticker className="size-8" />

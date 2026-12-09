@@ -18,7 +18,7 @@ export function Card({ tone = "white", interactive, className, ...props }: CardP
         tone === "deep" && "border-white/10 bg-deep text-white",
         tone !== "white" && tone !== "deep" && PASTEL_BG[tone],
         interactive &&
-          "cursor-pointer transition-all duration-300 ease-soft hover:-translate-y-0.5 hover:shadow-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+          "cursor-pointer transition-all duration-300 ease-soft hover:-translate-y-0.5 hover:shadow-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep",
         className,
       )}
       {...props}
