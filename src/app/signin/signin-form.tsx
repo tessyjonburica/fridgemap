@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertCircle, Mail, MailCheck } from "lucide-react";
+import { AlertCircle, KeyRound, Mail, MailCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { BlobBuddy } from "@/components/stickers/stickers";
 import { Button } from "@/components/ui/button";
 
 const RESEND_SECONDS = 60;
+/** Must match Supabase > Authentication > Providers > Email > "Email OTP Length". */
+const CODE_LENGTH = 6;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function otpErrorMessage(err: { status?: number; code?: string; message: string }): string {
@@ -17,6 +19,16 @@ function otpErrorMessage(err: { status?: number; code?: string; message: string 
     return "That email address doesn't look right. Check it and try again.";
   }
   return "We couldn't send the email just now. Check your connection and try again.";
+}
+
+function codeErrorMessage(err: { status?: number; code?: string }): string {
+  if (err.status === 429 || err.code?.includes("rate_limit")) {
+    return "Too many tries. Please wait a minute, then try again.";
+  }
+  if (err.code === "otp_expired" || err.status === 403 || err.status === 400) {
+    return "That code didn't work. Check the newest email from us, or send a new one.";
+  }
+  return "We couldn't check the code just now. Check your connection and try again.";
 }
 
 export function SignInForm({ next, linkError }: { next: string; linkError: boolean }) {
@@ -75,10 +87,8 @@ export function SignInForm({ next, linkError }: { next: string; linkError: boole
           <p className="mt-3 text-ink-70">
             We sent a sign-in link to <span className="break-all text-ink">{sentTo}</span>. Tap it to carry on.
           </p>
-          <p className="mt-4 rounded-card-sm bg-section px-4 py-3 text-sm text-ink-70">
-            Open the link on this device and in this browser. It can take a minute to arrive, so check your spam folder
-            too.
-          </p>
+          <p className="mt-2 text-sm text-ink-70">It can take a minute to arrive, so check your spam folder too.</p>
+          <CodeEntry email={sentTo} next={next} />
           {error ? <ErrorNote message={error} /> : null}
           <div className="mt-6 flex flex-col gap-2">
             <Button
@@ -142,6 +152,76 @@ export function SignInForm({ next, linkError }: { next: string; linkError: boole
         </form>
       )}
     </div>
+  );
+}
+
+/**
+ * The email also carries a short code. Typing it signs you in right here, which helps when the
+ * link opens in another browser or on another device. It submits by itself once complete.
+ */
+function CodeEntry({ email, next }: { email: string; next: string }) {
+  const [code, setCode] = useState("");
+  const [checking, setChecking] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const verify = async (token: string) => {
+    setChecking(true);
+    setError(null);
+    const { error: err } = await createClient().auth.verifyOtp({ email, token, type: "email" });
+    if (err) {
+      setChecking(false);
+      setError(codeErrorMessage(err));
+      setCode("");
+      return;
+    }
+    // A full load so every server component sees the new session.
+    window.location.assign(next);
+  };
+
+  const onChange = (value: string) => {
+    const digits = value.replace(/\D/g, "").slice(0, CODE_LENGTH);
+    setCode(digits);
+    if (error) setError(null);
+    if (digits.length === CODE_LENGTH && !checking) void verify(digits);
+  };
+
+  return (
+    <form
+      className="mt-5 rounded-card-sm bg-section px-4 py-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (code.length === CODE_LENGTH && !checking) void verify(code);
+      }}
+      noValidate
+    >
+      <label htmlFor="signin-code" className="block text-sm text-ink-70">
+        Link not working? Type the {CODE_LENGTH}-digit code from the email.
+      </label>
+      <div className="mx-auto mt-3 flex h-14 max-w-60 items-center gap-3 rounded-full border-2 border-hairline bg-white px-5 focus-within:border-deep/50">
+        <KeyRound className="size-5 shrink-0 text-ink-muted" aria-hidden />
+        <input
+          id="signin-code"
+          type="text"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          pattern="[0-9]*"
+          maxLength={CODE_LENGTH + 4}
+          value={code}
+          disabled={checking}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={"0".repeat(CODE_LENGTH)}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? "signin-code-error" : undefined}
+          className="h-full w-full min-w-0 bg-transparent text-center font-mono text-2xl tracking-[0.3em] text-ink outline-none placeholder:text-ink-muted/50 disabled:opacity-60"
+        />
+      </div>
+      {checking ? (
+        <p className="mt-2 text-sm text-ink-70" aria-live="polite">
+          Signing you in…
+        </p>
+      ) : null}
+      {error ? <ErrorNote message={error} id="signin-code-error" /> : null}
+    </form>
   );
 }
 
