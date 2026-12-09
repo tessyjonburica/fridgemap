@@ -28,7 +28,8 @@ export function useGeolocation() {
           setStatus(err.code === err.PERMISSION_DENIED ? "denied" : "unavailable");
           resolve(null);
         },
-        { enableHighAccuracy: false, timeout: 10_000, maximumAge: 60_000 },
+        // High accuracy: network-only fixes on phones can be kilometres off.
+        { enableHighAccuracy: true, timeout: 10_000, maximumAge: 60_000 },
       );
     });
   }, []);
