@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { contactHref } from "@/lib/contact";
 import { Logo } from "./site-header";
+import { XLink } from "./x-link";
 
 const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
   {
@@ -64,9 +65,12 @@ export function SiteFooter() {
         ))}
       </div>
       <div className="border-t border-white/10">
-        <p className="mx-auto max-w-6xl px-4 py-6 text-sm text-white/50 md:px-6">
-          FridgeMap is free to use. Food is shared by people in your community, so always check it before you eat it.
-        </p>
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 md:px-6">
+          <p className="py-2 text-sm text-white/50">
+            FridgeMap is free to use. Food is shared by people in your community, so always check it before you eat it.
+          </p>
+          <XLink className="-mr-3 shrink-0 text-white/50 hover:bg-white/10 hover:text-white" />
+        </div>
       </div>
     </footer>
   );

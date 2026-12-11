@@ -5,6 +5,7 @@ import "./globals.css";
 import { Providers } from "./providers";
 import { siteUrl } from "@/lib/share";
 import { SITE, siteJsonLd } from "@/lib/site";
+import { X_HANDLE } from "@/lib/social";
 import { JsonLd } from "@/components/seo/json-ld";
 
 const questrial = Questrial({
@@ -38,6 +39,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
+    creator: `@${X_HANDLE}`,
     title: SITE.title,
     description: SITE.description,
   },

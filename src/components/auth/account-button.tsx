@@ -6,6 +6,8 @@ import { LogOut, MapPinPlus, ShieldCheck, UserRound, Utensils } from "lucide-rea
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils/cn";
 import { ProfileAvatar, characterFor } from "@/components/avatars/profile-characters";
+import { XLogo } from "@/components/marketing/x-link";
+import { X_HANDLE, X_URL } from "@/lib/social";
 
 type State = { status: "loading" } | { status: "out" } | { status: "in"; id: string; email: string | null; admin?: boolean };
 
@@ -145,6 +147,17 @@ export function AccountButton({ className, compact = false }: { className?: stri
               Sign out
             </button>
           </form>
+          <a
+            href={X_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            role="menuitem"
+            aria-label={`Follow @${X_HANDLE} on X (opens in a new tab)`}
+            className="mt-1 flex w-full items-center gap-2 border-t border-hairline px-3 pb-1 pt-2.5 text-xs text-ink-muted transition-colors hover:text-ink"
+          >
+            <XLogo className="size-3" />
+            @{X_HANDLE}
+          </a>
         </div>
       ) : null}
     </div>
