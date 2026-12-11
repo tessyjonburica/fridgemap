@@ -6,6 +6,7 @@ import { LogOut, MapPinPlus, ShieldCheck, UserRound, Utensils } from "lucide-rea
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils/cn";
 import { ProfileAvatar, characterFor } from "@/components/avatars/profile-characters";
+import { SOCIAL_LINKS } from "@/components/marketing/social-links";
 
 type State = { status: "loading" } | { status: "out" } | { status: "in"; id: string; email: string | null; admin?: boolean };
 
@@ -145,6 +146,22 @@ export function AccountButton({ className, compact = false }: { className?: stri
               Sign out
             </button>
           </form>
+          <div className="mt-1 flex items-center gap-1 border-t border-hairline px-1.5 pt-1.5">
+            {SOCIAL_LINKS.map(({ href, handle, site, Logo }) => (
+              <a
+                key={site}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                role="menuitem"
+                aria-label={`@${handle} on ${site} (opens in a new tab)`}
+                title={`@${handle} on ${site}`}
+                className="grid size-9 place-items-center rounded-full text-ink-muted transition-colors hover:bg-section hover:text-ink"
+              >
+                <Logo className="size-3.5" />
+              </a>
+            ))}
+          </div>
         </div>
       ) : null}
     </div>

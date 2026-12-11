@@ -4,6 +4,7 @@
 
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { siteUrl } from "@/lib/share";
+import { X_HANDLE } from "@/lib/social";
 
 export const SITE = {
   name: "FridgeMap",
@@ -101,6 +102,6 @@ export function pageMetadata({ title, description, path }: { title: string; desc
     description,
     alternates: { canonical: path },
     openGraph: { type: "website" as const, siteName: SITE.name, locale: SITE.locale, title: full, description, url: path, images: [image] },
-    twitter: { card: "summary_large_image" as const, title: full, description, images: [image] },
+    twitter: { card: "summary_large_image" as const, creator: `@${X_HANDLE}`, title: full, description, images: [image] },
   };
 }
