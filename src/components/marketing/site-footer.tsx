@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { contactHref } from "@/lib/contact";
 import { Logo } from "./site-header";
-import { XLink } from "./x-link";
+import { SocialLinks } from "./social-links";
 
 const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
   {
@@ -69,7 +69,7 @@ export function SiteFooter() {
           <p className="py-2 text-sm text-white/50">
             FridgeMap is free to use. Food is shared by people in your community, so always check it before you eat it.
           </p>
-          <XLink className="-mr-3 shrink-0 text-white/50 hover:bg-white/10 hover:text-white" />
+          <SocialLinks className="-mr-3 shrink-0" linkClassName="text-white/50 hover:bg-white/10 hover:text-white" />
         </div>
       </div>
     </footer>
