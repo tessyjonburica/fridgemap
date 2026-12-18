@@ -128,6 +128,22 @@ Demo data for Lagos: [`supabase/seed/demo_lagos.sql`](supabase/seed/demo_lagos.s
 
 To make someone an admin (they must sign in once first): `update public.profiles set role = 'admin' where id = '<user id>';`
 
+## MCP server
+
+[`mcp/`](mcp) is a small [Model Context Protocol](https://modelcontextprotocol.io) server that lets AI assistants (Claude, Cursor and any other MCP client) find free food and community fridges near a place in Lagos. Its four tools are read-only; reserving stays in the app. It reads the same public data a signed-out visitor sees, using the publishable key, so row-level security still applies and exact addresses never leave the database.
+
+It is a separate package with its own `package.json`, and the Next.js app doesn't build, lint or type-check it:
+
+```bash
+cd mcp
+npm install
+npm test           # vitest
+npm run typecheck  # tsc --noEmit
+npm run build      # writes dist/
+```
+
+Setup for each assistant and the list of tools are in [`mcp/README.md`](mcp/README.md).
+
 ## Stack
 
 Next.js 16 (App Router, Partial Prerendering) · TypeScript · Tailwind CSS v4 · Motion · Supabase (Postgres + PostGIS, Auth, Realtime, Storage, pg_cron) · MapLibre GL + OpenFreeMap · Photon · TanStack Query · react-hook-form + Zod · Playwright + axe · Vercel
